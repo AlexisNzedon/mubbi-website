@@ -1,0 +1,165 @@
+[26-Feb-2026 19:43:46 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:43:46 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:43:46 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:43:46] AI Service Initialized | Provider: openai | Model: mistralai/mistral-7b-instruct:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-26 20:43:46] OpenAI API Error | HTTP Code: 404 | Message: No endpoints found for mistralai/mistral-7b-instruct:free. | Response: {"error":{"message":"No endpoints found for mistralai/mistral-7b-instruct:free.","code":404},"user_id":"user_3ADkeNGVhLxayQEs5QHR5hYjIYz"}
+[26-Feb-2026 19:44:39 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:44:39 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:44:39 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:44:39] AI Service Initialized | Provider: openai | Model: mistralai/mistral-7b-instruct:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-26 20:44:39] OpenAI API Error | HTTP Code: 404 | Message: No endpoints found for mistralai/mistral-7b-instruct:free. | Response: {"error":{"message":"No endpoints found for mistralai/mistral-7b-instruct:free.","code":404},"user_id":"user_3ADkeNGVhLxayQEs5QHR5hYjIYz"}
+[26-Feb-2026 19:48:59 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:48:59 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:48:59 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:48:59] AI Service Initialized | Provider: openai | Model: stepfun/step-3.5-flash:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:49:01 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:49:01 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:49:01 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:49:01] AI Service Initialized | Provider: openai | Model: stepfun/step-3.5-flash:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:49:12 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:49:12 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:49:12 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:49:12] AI Service Initialized | Provider: openai | Model: stepfun/step-3.5-flash:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:49:15 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:49:15 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:49:15 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:49:15] AI Service Initialized | Provider: openai | Model: stepfun/step-3.5-flash:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:51:20 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:51:20 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:51:20 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:51:20] AI Service Initialized | Provider: openai | Model: stepfun/step-3.5-flash:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:51:23 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:51:23 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:51:23 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:51:23] AI Service Initialized | Provider: openai | Model: stepfun/step-3.5-flash:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:51:53 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:51:53 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:51:53 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:51:53] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:51:56 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:51:56 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:51:56 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:51:56] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 19:53:47 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 19:53:47 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 19:53:47 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 20:53:47] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-26 20:53:47] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE) | Conversation ID: CONV-34567260826
+[26-Feb-2026 20:53:47 Africa/Lagos] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE)
+[2026-02-26 20:53:48] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE) | Conversation ID: CONV-34567260826
+[26-Feb-2026 20:53:48 Africa/Lagos] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE)
+[26-Feb-2026 20:06:02 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 20:06:02 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 20:06:02 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 21:06:02] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 20:06:20 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 20:06:20 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 20:06:20 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 21:06:20] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 20:06:30 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 20:06:30 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 20:06:30 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 21:06:30] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 20:07:26 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 20:07:26 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 20:07:26 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 21:07:26] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 20:15:14 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 20:15:14 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 20:15:14 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 21:15:14] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 20:15:37 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 20:15:37 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 20:15:37 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 21:15:37] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-26 21:15:37] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE) | Conversation ID: CONV-72838461757
+[26-Feb-2026 21:15:37 Africa/Lagos] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE)
+[2026-02-26 21:15:39] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE) | Conversation ID: CONV-72838461757
+[26-Feb-2026 21:15:39 Africa/Lagos] Error saving message: Cannot add or update a child row: a foreign key constraint fails (`wajuc_mubbi`.`tbl_ai_messages`, CONSTRAINT `tbl_ai_messages_ibfk_1` FOREIGN KEY (`conversation_id`) REFERENCES `tbl_ai_conversations` (`conversation_id`) ON DELETE CASCADE)
+[26-Feb-2026 22:49:34 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 22:49:34 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 22:49:34 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 23:49:34] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 22:49:48 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 22:49:48 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 22:49:48 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 23:49:48] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-26 23:49:48] AI Assistant Fatal Error | Context: {"message":"Unknown column 'business' in 'WHERE'","file":"\/home\/wajuc\/public_html\/asset\/php\/Connection.php","line":16,"trace":"#0 \/home\/wajuc\/public_html\/asset\/php\/Connection.php(16): mysqli->prepare('SELECT * FROM t...')\n#1 \/home\/wajuc\/public_html\/asset\/php\/AIService.php(764): Connection->sqlSelect('SELECT * FROM t...', 's', 'BUS-79460610151')\n#2 \/home\/wajuc\/public_html\/asset\/php\/AIService.php(484): AIService->generateProductInsights('UID-56416802542', 'BUS-79460610151', NULL, 'month')\n#3 \/home\/wajuc\/public_html\/android-business\/ai-assistant.php(133): AIService->processMerchantChat('I want to know ...', Array, 'UID-56416802542')\n#4 {main}","request":{"action":"chat","user_id":"UID-56416802542"}}
+[26-Feb-2026 23:49:48 Africa/Lagos] AI Assistant Error: Unknown column 'business' in 'WHERE' in /home/wajuc/public_html/asset/php/Connection.php on line 16
+[26-Feb-2026 22:50:33 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 22:50:33 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 22:50:33 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 23:50:33] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 22:56:02 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 22:56:02 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 22:56:02 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 23:56:02] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 22:57:25 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 22:57:25 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 22:57:25 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 23:57:25] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 22:59:22 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 22:59:22 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 22:59:22 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-26 23:59:22] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[26-Feb-2026 23:00:15 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:00:15 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:00:15 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:01:03 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:01:03 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:01:03 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:01:24 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:01:24 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:01:24 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:01:42 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:01:42 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:01:42 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:02:02 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:02:02 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:02:02 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:02:18 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:02:18 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:02:18 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:02:30 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:02:30 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:02:30 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:03:58 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:03:58 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:03:58 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:10:44 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:10:44 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:10:44 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:11:03 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:11:03 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:11:03 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:11:15 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:11:15 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:11:15 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:11:55 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:11:55 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:11:55 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[27-Feb-2026 00:11:55 Africa/Lagos] AI Assistant Error: Unknown column 'business' in 'WHERE' in /home/wajuc/public_html/asset/php/Connection.php on line 16
+[26-Feb-2026 23:12:40 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:12:40 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:12:40 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:13:01 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:13:01 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:13:01 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:24:25 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:24:25 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:24:25 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:24:27 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:24:27 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:24:27 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:24:45 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:24:45 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:24:45 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:32:21 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:32:21 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:32:21 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:32:25 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:32:25 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:32:25 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[26-Feb-2026 23:32:29 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[26-Feb-2026 23:32:29 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[26-Feb-2026 23:32:29 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33

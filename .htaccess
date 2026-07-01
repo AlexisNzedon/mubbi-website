@@ -1,0 +1,68 @@
+RewriteEngine On
+
+RewriteRule ^Project/(.*) project/$1
+RewriteRule ^Private/(.*) project/$1
+RewriteRule ^api/notification-api? project/api/notification-api.php
+
+RewriteRule ^en/vendor/(.*) biz/$1
+RewriteRule ^en/vendor$ biz/index.php
+
+RewriteRule ^en/account/(.*) user/$1
+RewriteRule ^en/account$ user/index.php
+
+RewriteRule ^$ index.php
+
+RewriteRule ^log-in? in.php
+RewriteRule ^sign-up/([a-zA-Z0-9]+)/?$ access.php?ref=$1
+RewriteRule ^sign-up? access.php
+RewriteRule ^become-seller/([a-zA-Z0-9]+)/?$ sell.php?ref=$1
+RewriteRule ^become-seller? sell.php
+
+RewriteRule ^dashboard? redirect.php
+
+RewriteRule ^about-us? about.php
+RewriteRule ^contact-us? contact.php
+RewriteRule ^privacy-policy? policy.php
+RewriteRule ^terms-condition? terms.php
+RewriteRule ^help-centre? help.php
+RewriteRule ^frequently-asked-questions? faq.php
+RewriteRule ^become-an-associate? associates.php
+
+RewriteRule ^cart? cart.php
+RewriteRule ^wishlist? wish.php
+RewriteRule ^check-out? checkout.php
+RewriteRule ^order-invoice? invoice.php
+
+RewriteRule ^callback? callback.php
+
+#NEW CODE
+RewriteRule ^item-invoice/([a-zA-Z0-9-]+)?/?$ invoice-single.php?inv=$1
+RewriteRule ^invoice-item/([a-zA-Z0-9-]+)?/?$ invoice-item.php?inv=$1
+
+RewriteRule ^product/([a-zA-Z0-9-]+)/([a-zA-Z0-9-_.]+)/?$ item.php?blug=$1&plug=$2
+
+RewriteRule ^search/([a-zA-Z0-9_-]+)?/([0-9]+)?/?$ find.php?kw=$1&page=$2
+RewriteRule ^search/([a-zA-Z0-9_-]+)?/?$ find.php?kw=$1
+
+RewriteRule ^category/([a-zA-Z0-9-]+)/([0-9]+)/?$ cat.php?category=$1&page=$2
+RewriteRule ^category/([a-zA-Z0-9-]+)/?$ cat.php?category=$1
+
+RewriteRule ^business/([a-zA-Z0-9-]+)/([0-9]+)/([a-zA-Z0-9_-]+)/?$ biz.php?id=$1&page=$2&q=$3
+RewriteRule ^business/([a-zA-Z0-9-]+)/([0-9]+)/?$ biz.php?id=$1&page=$2
+RewriteRule ^business/([a-zA-Z0-9-]+)/?$ biz.php?id=$1
+
+
+RewriteRule ^category-list? cats.php
+RewriteRule ^business-list/([0-9]+)/?$ bizs.php?page=$1
+RewriteRule ^business-list? bizs.php
+
+RewriteRule ^reset/([0-9]+)?/([0-9]+)?/?$ password.php?id=$1&code=$2
+
+ErrorDocument 404 /404.php
+ErrorDocument 500 /500.php
+
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-SSL} !on
+RewriteCond %{HTTP_HOST} ^mubbi\.com\.ng$ [OR]
+RewriteCond %{HTTP_HOST} ^www\.mubbi\.com\.ng$
+RewriteRule ^(.*)$ "https\:\/\/mubbi\.com\.ng\/$1" [R=301,L]

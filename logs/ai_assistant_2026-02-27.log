@@ -1,0 +1,33 @@
+[2026-02-27 00:00:15] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:01:03] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:01:24] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:01:42] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:02:02] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:02:18] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:02:30] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:03:58] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:10:44] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:11:03] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:11:15] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:11:55] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:11:55] AI Assistant Fatal Error | Context: {"message":"Unknown column 'business' in 'WHERE'","file":"\/home\/wajuc\/public_html\/asset\/php\/Connection.php","line":16,"trace":"#0 \/home\/wajuc\/public_html\/asset\/php\/Connection.php(16): mysqli->prepare('SELECT * FROM t...')\n#1 \/home\/wajuc\/public_html\/asset\/php\/AIService.php(780): Connection->sqlSelect('SELECT * FROM t...', 's', 'BUS-79460610151')\n#2 \/home\/wajuc\/public_html\/asset\/php\/AIService.php(484): AIService->generateProductInsights('UID-56416802542', 'BUS-79460610151', NULL, 'month')\n#3 \/home\/wajuc\/public_html\/android-business\/ai-assistant.php(133): AIService->processMerchantChat('Can you give me...', Array, 'UID-56416802542')\n#4 {main}","request":{"action":"chat","user_id":"UID-56416802542"}}
+[2026-02-27 00:12:40] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:13:01] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:24:25] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:24:27] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:24:45] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:32:21] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:32:25] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[2026-02-27 00:32:29] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[27-Feb-2026 16:55:32 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[27-Feb-2026 16:55:32 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[27-Feb-2026 16:55:32 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-27 17:55:32] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[27-Feb-2026 16:57:11 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[27-Feb-2026 16:57:11 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[27-Feb-2026 16:57:11 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-27 17:57:11] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1
+[27-Feb-2026 16:57:23 UTC] PHP Warning:  Constant OPENAI_API_KEY already defined in /home/wajuc/public_html/asset/php/config.php on line 31
+[27-Feb-2026 16:57:23 UTC] PHP Warning:  Constant OPENAI_MODEL already defined in /home/wajuc/public_html/asset/php/config.php on line 32
+[27-Feb-2026 16:57:23 UTC] PHP Warning:  Constant OPENAI_BASE_URL already defined in /home/wajuc/public_html/asset/php/config.php on line 33
+[2026-02-27 17:57:23] AI Service Initialized | Provider: openai | Model: arcee-ai/trinity-large-preview:free | Base URL: https://openrouter.ai/api/v1

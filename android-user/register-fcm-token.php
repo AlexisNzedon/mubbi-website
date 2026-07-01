@@ -1,0 +1,83 @@
+<?php
+require_once'../asset/php/Auth.php';
+
+header('Content-Type: application/json');
+
+if($_SERVER['REQUEST_METHOD'] == "POST"){
+    $fcm_token = isset($_POST['fcm_token']) ? trim($_POST['fcm_token']) : '';
+    $user_id = isset($_POST['user_id']) ? trim($_POST['user_id']) : '';
+    $device_type = isset($_POST['device_type']) ? trim($_POST['device_type']) : 'android';
+    
+    if(empty($fcm_token) || empty($user_id)){
+        echo json_encode(array(
+            'success' => false, 
+            'message' => 'FCM token and user ID are required'
+        ));
+        exit;
+    }
+    
+    try {
+        // Check if token already exists for this user
+        $check = $auth->getData(false, 'tbl_fcm_tokens', array('user_id'=>$user_id));
+        
+        if($check){
+            // Update existing token
+            $result = $auth->sqlUpdate(
+                'UPDATE tbl_fcm_tokens SET fcm_token=?, device_type=?, updated=? WHERE user_id=?',
+                'ssii', 
+                $fcm_token, 
+                $device_type, 
+                time(), 
+                $user_id
+            );
+            
+            if($result){
+                echo json_encode(array(
+                    'success' => true, 
+                    'message' => 'FCM token updated successfully',
+                    'action' => 'updated'
+                ));
+            } else {
+                echo json_encode(array(
+                    'success' => false, 
+                    'message' => 'Failed to update FCM token'
+                ));
+            }
+        } else {
+            // Insert new token
+            $result = $auth->sqlInsert(
+                'INSERT INTO tbl_fcm_tokens (user_id, fcm_token, device_type, created) VALUES (?,?,?,?)',
+                'sssi', 
+                $user_id, 
+                $fcm_token, 
+                $device_type, 
+                time()
+            );
+            
+            if($result){
+                echo json_encode(array(
+                    'success' => true, 
+                    'message' => 'FCM token registered successfully',
+                    'action' => 'created'
+                ));
+            } else {
+                echo json_encode(array(
+                    'success' => false, 
+                    'message' => 'Failed to register FCM token'
+                ));
+            }
+        }
+    } catch (Exception $e) {
+        echo json_encode(array(
+            'success' => false, 
+            'message' => 'Error: ' . $e->getMessage()
+        ));
+    }
+} else {
+    echo json_encode(array(
+        'success' => false, 
+        'message' => 'Invalid request method'
+    ));
+}
+?>
+

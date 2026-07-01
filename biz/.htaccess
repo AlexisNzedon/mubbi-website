@@ -1,0 +1,25 @@
+RewriteEngine On
+
+RewriteRule ^manage-product/([0-9]+)$ edit-product.php?id=$1
+RewriteRule ^manage-product? product.php
+RewriteRule ^view-order/([0-9]+)$ order-single.php?id=$1
+
+RewriteRule ^contact-support? support.php
+RewriteRule ^manage-business? business.php
+RewriteRule ^manage-shop? shop.php
+RewriteRule ^manage-address? address.php
+RewriteRule ^manage-payment? payment.php
+RewriteRule ^manage-customers? customers.php
+RewriteRule ^manage-shipment? shipping.php
+RewriteRule ^manage-orders? orders.php
+RewriteRule ^messages? message.php
+RewriteRule ^profile? account.php
+RewriteRule ^auth? verify.php
+RewriteRule ^subscription? subscription.php
+RewriteRule ^associates? associates.php
+
+#Buyer links
+
+RewriteRule ^my-orders? order.php
+RewriteRule ^address? address.php
+RewriteRule ^invoice? invoice.php

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /biz/
+Disallow: /inc/
+Disallow: /asset/php/
+Disallow: /project/
+Disallow: /Private/
+Disallow: /generate_sitemap.php
+
+# Sitemap location
+Sitemap: https://mubbi.com.ng/sitemap.xml
+

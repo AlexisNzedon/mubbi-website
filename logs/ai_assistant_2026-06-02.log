@@ -1,0 +1,24 @@
+[2026-06-02 15:19:06] [WARNING] PHP: Constant GEMINI_API_KEY already defined | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\config.php","line":33}
+[2026-06-02 15:19:06] [WARNING] PHP: Constant GEMINI_MODEL already defined | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\config.php","line":34}
+[2026-06-02 15:19:06] [WARNING] PHP: Constant GEMINI_BASE_URL already defined | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\config.php","line":35}
+[2026-06-02 15:19:06] [WARNING] PHP: Constant OPENAI_API_KEY already defined | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\config.php","line":37}
+[2026-06-02 15:19:06] [WARNING] PHP: Constant OPENAI_MODEL already defined | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\config.php","line":38}
+[2026-06-02 15:19:06] [WARNING] PHP: Constant OPENAI_BASE_URL already defined | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\config.php","line":39}
+[2026-06-02 16:19:06] [INFO] Bootstrap OK
+[2026-06-02 16:23:39] [INFO] Bootstrap OK
+[02-Jun-2026 16:23:43 Africa/Lagos] PHP Fatal error:  Uncaught mysqli_sql_exception: No connection could be made because the target machine actively refused it in C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Connection.php:7
+Stack trace:
+#0 C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Connection.php(7): mysqli->__construct('localhost', 'wajuc_mubbi', Object(SensitiveParameterValue), 'wajuc_mubbi')
+#1 C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Auth.php(35): Connection->connect()
+#2 C:\wamp64\www\WAJUC\Mubbi-Web\android-business-v2\ai-assistant.php(44): Auth->getData(false, 'tbl_user', Array)
+#3 Command line code(1): include('C:\\wamp64\\www\\W...')
+#4 {main}
+  thrown in C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Connection.php on line 7
+[2026-06-02 16:23:43] [FATAL] Uncaught mysqli_sql_exception: No connection could be made because the target machine actively refused it in C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Connection.php:7
+Stack trace:
+#0 C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Connection.php(7): mysqli->__construct('localhost', 'wajuc_mubbi', Object(SensitiveParameterValue), 'wajuc_mubbi')
+#1 C:\wamp64\www\WAJUC\Mubbi-Web\android-user-v2\lib\Auth.php(35): Connection->connect()
+#2 C:\wamp64\www\WAJUC\Mubbi-Web\android-business-v2\ai-assistant.php(44): Auth->getData(false, 'tbl_user', Array)
+#3 Command line code(1): include('C:\\wamp64\\www\\W...')
+#4 {main}
+  thrown | {"file":"C:\\wamp64\\www\\WAJUC\\Mubbi-Web\\android-user-v2\\lib\\Connection.php","line":7}

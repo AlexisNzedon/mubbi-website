@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wajuc.mubbi",
+      "sha256_cert_fingerprints": [
+        "10:F4:F3:86:54:18:7D:22:1E:42:2F:A6:FE:30:28:60:27:57:79:3C:7B:10:0B:38:6F:EC:D7:02:19:B4:E0:18",
+        "E9:43:F6:4C:98:D9:AB:D7:23:96:60:13:27:94:82:57:91:89:50:A9:4A:A5:03:88:6B:73:43:C1:81:C1:36:9A",
+        "E1:81:1A:C3:F8:EF:C1:C6:77:A7:E8:AE:F8:17:5E:48:12:69:45:BB:DF:24:E9:2B:AE:E5:FA:57:CA:5E:D9:0A"
+      ]
+    }
+  }
+]

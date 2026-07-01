@@ -1,0 +1,153 @@
+Searching for hardcoded URLs, localhost references, test API keys, and other environment-specific values that need updating for production:
+
+
+[12 tools called]
+
+
+## Production deployment checklist — files to update
+
+### Critical configuration files
+
+#### 1. `asset/php/config.php`
+- Database credentials:
+  - `DB_HOST`: Change from `'localhost'` to production database host
+  - `DB_DATABASE`: Change from `'shop'` to production database name
+  - `DB_USERNAME`: Change from `'root'` to production database username
+  - `DB_PASSWORD`: Change from `''` to production database password
+
+#### 2. `asset/php/Setting.php`
+- Site URL (Line 50):
+  - Change: `'http://localhost/mubbi'`
+  - To: `'https://mubbi.com.ng'` (or your production domain)
+
+#### 3. `asset/js/custom.js`
+- Site URL (Line 1):
+  - Change: `var site = {url:"http://localhost/mubbi"};`
+  - To: `var site = {url:"https://mubbi.com.ng"};`
+
+---
+
+### API keys and secrets
+
+#### 7. `contact.php`
+- Google Maps API Key (Line 147):
+  - Verify: `AIzaSyAAz77U5XQuEME6TpftaMdX0bBelQxXRlM`
+  - Ensure this is a production key with proper domain restrictions
+
+#### 8. `inc/header.php`
+- Google Analytics ID (Lines 46, 52):
+  - Verify: `G-Z9YJ739LJY`
+  - Confirm this is the correct production tracking ID
+
+---
+
+### SEO and sitemap files
+
+#### 9. `robots.txt`
+- Sitemap URL (Line 11):
+  - Already set to: `https://mubbi.com.ng/sitemap.xml`
+  - Verify domain matches your production domain
+
+#### 10. `sitemap.xml`
+- All URLs (Lines 4-418+):
+  - Change: All `http://localhost/mubbi/` URLs
+  - To: `https://mubbi.com.ng/` (or your production domain)
+  - Note: This file is auto-generated; regenerate after deployment using `generate_sitemap.php`
+
+#### 11. `generate_sitemap.php`
+- No changes needed (uses `Setting.php` site_url)
+
+---
+
+### Email configuration
+
+#### 12. `asset/php/Templates.php`
+- Email settings (Lines 17-18, 28-38):
+  - Verify: `support@mubbi.com.ng` and `contact@mubbi.com.ng` are correct
+  - Verify: `mail.mubbi.com.ng` SMTP host is correct
+  - Update SMTP credentials if different in production
+
+---
+
+### Security and SSL
+
+#### 13. `asset/php/User.php`
+- SSL verification (Line 1859):
+  - Uncomment/enable SSL verification for production
+  - Remove or update comment: `// this will remove the need to verify ssl because we in localhost, comment in production`
+
+---
+
+### Documentation files (optional)
+
+#### 14. `test_seo.php`
+- Test URLs (Lines 5, 64-65, 241-242):
+  - Update localhost references to production URLs (for documentation only)
+
+#### 15. `SEO_TESTING_GUIDE.md`
+- All localhost references:
+  - Update to production URLs (for documentation only)
+
+---
+
+## Quick deployment checklist
+
+### Must update before deployment:
+1. `asset/php/config.php` — Database credentials
+2. `asset/php/Setting.php` — Site URL
+3. `asset/js/custom.js` — Site URL
+7. `asset/php/User.php` — Enable SSL verification
+8. Regenerate `sitemap.xml` after deployment
+
+### Verify/confirm:
+9. `contact.php` — Google Maps API key
+10. `inc/header.php` — Google Analytics ID
+11. `asset/php/Templates.php` — Email SMTP settings
+12. `robots.txt` — Sitemap URL (already correct)
+
+### Optional (documentation):
+13. `test_seo.php` — Update test URLs
+14. `SEO_TESTING_GUIDE.md` — Update example URLs
+
+---
+
+## Post-deployment steps
+
+1. Regenerate sitemap:
+   ```bash
+   php generate_sitemap.php
+   ```
+   Or visit: `https://yourdomain.com/generate_sitemap.php`
+
+2. Test critical functionality:
+   - User registration/login
+   - Payment processing
+   - Email sending
+   - Product creation
+   - Order processing
+
+3. Verify SEO:
+   - Check meta tags on key pages
+   - Validate structured data with Google Rich Results Test
+   - Test social sharing (Facebook, Twitter)
+
+4. Security:
+   - Enable HTTPS/SSL
+   - Verify SSL certificate
+   - Check file permissions
+   - Review error reporting settings
+
+---
+
+## Summary
+
+- Critical files: 8 files need updates
+- API keys: 3 Paystack keys + 1 Google Maps key
+- URLs: 3 files with localhost references
+- Database: 1 config file
+- Email: Verify SMTP settings
+- SSL: Enable verification
+
+Total files requiring changes: 8 critical + 4 verification = 12 files
+
+Should I create a deployment configuration template or a script to help with these updates?

@@ -1,0 +1,11 @@
+RewriteEngine On
+
+RewriteRule ^dashboard? index.php
+RewriteRule ^account-details? account.php
+RewriteRule ^order? item-order.php
+RewriteRule ^address? ship-address.php
+RewriteRule ^wishlist? my-wishs.php
+RewriteRule ^invoice? item-invoice.php
+RewriteRule ^chat? message.php
+RewriteRule ^dispute? report.php
+RewriteRule ^contact-support? support.php
