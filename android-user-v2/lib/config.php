@@ -31,7 +31,8 @@
 	define('CURL_VERIFY_SSL', ENVIRONMENT === 'production');
 	
     if (!defined('GEMINI_API_KEY')) {
-        define('GEMINI_API_KEY', 'AQ.Ab8RN6LJGwdYGPlaf22y5VcWm84H8LKuR057bvIpdIjc185ApQ');
+        $envApiKey = getenv('GEMINI_API_KEY');
+        define('GEMINI_API_KEY', $envApiKey !== false && $envApiKey !== '' ? $envApiKey : 'REPLACE_WITH_YOUR_GEMINI_API_KEY');
     }
     if (!defined('GEMINI_MODEL')) {
         define('GEMINI_MODEL', 'gemini-2.5-flash-lite');
