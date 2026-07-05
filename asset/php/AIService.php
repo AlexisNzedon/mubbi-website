@@ -561,12 +561,6 @@ class AIService extends Connection {
         // Build messages array
         $contents = [];
         
-        // Add system instruction as first part
-        $contents[] = [
-            'role' => 'user',
-            'parts' => [['text' => $systemPrompt]]
-        ];
-        
         // Add conversation history
         foreach ($conversationHistory as $msg) {
             $role = $msg['role'] === 'user' ? 'user' : 'model';
@@ -584,6 +578,9 @@ class AIService extends Connection {
         
         // Prepare request payload
         $payload = [
+            'system_instruction' => [
+                'parts' => [['text' => $systemPrompt]]
+            ],
             'contents' => $contents,
             'generationConfig' => [
                 'temperature' => 0.7,
