@@ -42,6 +42,7 @@
 							<li><a href="<?php echo $setting->generate_url('user-subscriptions') ?>"><i class="ti-more"></i>User Subscriptions</a></li>
 							<li><a href="<?php echo $setting->generate_url('app-settings') ?>"><i class="ti-more"></i>App Settings</a></li>
 							<li><a href="<?php echo $setting->generate_url('ad-settings') ?>"><i class="ti-more"></i>AdMob Settings</a></li>
+							<li><a href="<?php echo $setting->generate_url('ai-settings') ?>"><i class="ti-more"></i>AI Assistant Settings</a></li>
 							<li><a href="<?php echo $setting->generate_url('version-manager') ?>"><i class="ti-more"></i>Version Manager</a></li>
 						</ul>
 					</li>

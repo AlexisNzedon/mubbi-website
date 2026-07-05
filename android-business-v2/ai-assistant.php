@@ -109,6 +109,31 @@ if ($action === 'get_conversations') {
 }
 
 switch ($action) {
+    case 'ai_settings':
+    case 'ai-settings':
+        $_ai_rows = [];
+        try {
+            $_ai_db = $auth->connect();
+            if ($_ai_db) {
+                $_ai_res = $_ai_db->query("SELECT setting_key, setting_value FROM tbl_ai_settings");
+                if ($_ai_res) {
+                    while ($_ai_row = $_ai_res->fetch_assoc()) {
+                        $_ai_rows[$_ai_row['setting_key']] = $_ai_row['setting_value'];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Table may not exist yet — return defaults
+        }
+        ai_json_response([
+            'error' => false,
+            'provider' => $_ai_rows['provider'] ?? 'gemini',
+            'model' => $_ai_rows['model'] ?? '',
+            'show_floating_button' => ($_ai_rows['show_floating_button'] ?? '1') === '1',
+            'daily_quota' => isset($_ai_rows['daily_quota']) ? (int) $_ai_rows['daily_quota'] : 5,
+            'has_api_key' => !empty($_ai_rows['api_key']),
+        ]);
+
     case 'quota':
         ai_json_response([
             'error' => false,

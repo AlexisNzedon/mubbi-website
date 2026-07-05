@@ -1,14 +1,49 @@
 <?php
 /**
- * Gemini-only AI configuration.
- * Set GEMINI_* in ai-config.local.php (recommended) or environment variables.
+ * AI configuration — loads from tbl_ai_settings first, then falls back to env vars / local file.
  */
 
-$aiConfigLocal = dirname(__FILE__) . '/ai-config.local.php';
-if (file_exists($aiConfigLocal)) {
-    require_once $aiConfigLocal;
+// 1. Try loading from database
+$_ai_db_loaded = false;
+if (defined('DB_HOST') && defined('DB_DATABASE') && defined('DB_USERNAME') && defined('DB_PASSWORD')) {
+    $_ai_db = @new mysqli(DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE);
+    if (!$_ai_db->connect_error) {
+        $_ai_db->set_charset('utf8mb4');
+        $_ai_res = $_ai_db->query("SELECT setting_key, setting_value FROM tbl_ai_settings");
+        if ($_ai_res) {
+            $_ai_rows = [];
+            while ($_ai_row = $_ai_res->fetch_assoc()) {
+                $_ai_rows[$_ai_row['setting_key']] = $_ai_row['setting_value'];
+            }
+            if (!empty($_ai_rows['api_key'])) {
+                $_provider = $_ai_rows['provider'] ?? 'gemini';
+                if ($_provider === 'gemini') {
+                    if (!defined('GEMINI_API_KEY')) define('GEMINI_API_KEY', $_ai_rows['api_key']);
+                    if (!defined('GEMINI_MODEL') && !empty($_ai_rows['model'])) define('GEMINI_MODEL', $_ai_rows['model']);
+                    if (!defined('GEMINI_BASE_URL') && !empty($_ai_rows['base_url'])) define('GEMINI_BASE_URL', $_ai_rows['base_url']);
+                    $_ai_db_loaded = true;
+                } elseif ($_provider === 'openai') {
+                    if (!defined('OPENAI_API_KEY')) define('OPENAI_API_KEY', $_ai_rows['api_key']);
+                    if (!defined('OPENAI_MODEL') && !empty($_ai_rows['model'])) define('OPENAI_MODEL', $_ai_rows['model']);
+                    if (!defined('OPENAI_BASE_URL') && !empty($_ai_rows['base_url'])) define('OPENAI_BASE_URL', $_ai_rows['base_url']);
+                    if (!defined('AI_ENABLE_OPENAI_FALLBACK')) define('AI_ENABLE_OPENAI_FALLBACK', true);
+                    $_ai_db_loaded = true;
+                }
+            }
+        }
+        $_ai_db->close();
+    }
 }
 
+// 2. Fallback: local file (ai-config.local.php)
+if (!$_ai_db_loaded) {
+    $aiConfigLocal = dirname(__FILE__) . '/ai-config.local.php';
+    if (file_exists($aiConfigLocal)) {
+        require_once $aiConfigLocal;
+    }
+}
+
+// 3. Fallback: environment variables
 if (!defined('GEMINI_API_KEY') && getenv('GEMINI_API_KEY') !== false) {
     define('GEMINI_API_KEY', getenv('GEMINI_API_KEY'));
 }
@@ -19,7 +54,6 @@ if (!defined('GEMINI_BASE_URL') && getenv('GEMINI_BASE_URL') !== false) {
     define('GEMINI_BASE_URL', getenv('GEMINI_BASE_URL'));
 }
 
-// Optional OpenAI fallback — off by default. Set AI_ENABLE_OPENAI_FALLBACK to true to enable.
 if (!defined('AI_ENABLE_OPENAI_FALLBACK')) {
     define('AI_ENABLE_OPENAI_FALLBACK', false);
 }
@@ -37,7 +71,6 @@ if (AI_ENABLE_OPENAI_FALLBACK) {
 
 /**
  * Merchant chat system prompt rules (used by AIService::getMerchantChatSystemPrompt).
- * Override in ai-config.local.php if you need to customize.
  */
 if (!defined('AI_MERCHANT_CHAT_RULES')) {
     define('AI_MERCHANT_CHAT_RULES',

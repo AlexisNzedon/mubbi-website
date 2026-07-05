@@ -7,6 +7,25 @@ class MerchantAiHelpers
 {
     public const DAILY_LIMIT = 5;
 
+    /**
+     * Get daily quota limit from tbl_ai_settings, falling back to DAILY_LIMIT constant.
+     */
+    private function getDailyLimitFromDb(): int
+    {
+        try {
+            $conn = $this->auth->connect();
+            if (!$conn) return self::DAILY_LIMIT;
+            $res = $conn->query("SELECT setting_value FROM tbl_ai_settings WHERE setting_key='daily_quota' LIMIT 1");
+            if ($res && $row = $res->fetch_assoc()) {
+                $val = (int) ($row['setting_value'] ?? 0);
+                if ($val > 0) return $val;
+            }
+        } catch (\Throwable $e) {
+            // Table may not exist yet — fall back to constant
+        }
+        return self::DAILY_LIMIT;
+    }
+
     /** @var Auth */
     private $auth;
 
@@ -52,7 +71,7 @@ class MerchantAiHelpers
     public function getQuota(string $userId): array
     {
         $this->ensureUsageTable();
-        $limit = self::DAILY_LIMIT;
+        $limit = $this->getDailyLimitFromDb();
         $date = $this->todayDateString();
         $used = 0;
         $row = $this->auth->getData(false, 'tbl_ai_daily_usage', [
@@ -86,7 +105,7 @@ class MerchantAiHelpers
                 'ok' => false,
                 'quota' => $quota,
                 'code' => 'DAILY_LIMIT_REACHED',
-                'message' => 'You have used all ' . self::DAILY_LIMIT . ' AI questions for today. Try again ' . $quota['resets_at_label'] . '.',
+                'message' => 'You have used all ' . $this->getDailyLimitFromDb() . ' AI questions for today. Try again ' . $quota['resets_at_label'] . '.',
             ];
         }
         return ['ok' => true, 'quota' => $quota];
