@@ -94,7 +94,7 @@ function mubbi_bind_search_params($leadParams, $leadFormat, $stateClause, $wordP
  * Search products by term with optional category and sort.
  * @return array list of product result maps
  */
-function searchProductsWithOptions($auth, $searchTerm, $page, $limit, $sort, $catWhere, $stateFilter = '', $verifiedOnly = false) {
+function searchProductsWithOptions($auth, $setting, $searchTerm, $page, $limit, $sort, $catWhere, $stateFilter = '', $verifiedOnly = false) {
 	$stateClause = mubbi_search_product_state_sql($auth, $stateFilter);
 	$verifiedSql = mubbi_search_verified_sql($verifiedOnly);
 	$words = explode(' ', trim($searchTerm));
@@ -122,10 +122,9 @@ function searchProductsWithOptions($auth, $searchTerm, $page, $limit, $sort, $ca
 
 	if ($sort === 'rating') {
 		$query = "SELECT DISTINCT p.product, p.name, p.description, p.keywords,
-                         pd.input_value as image, p.price, p.old_price, ps.business,
+                         p.price, p.old_price, ps.business,
                          b.name as business_name, b.slug as business_slug
                   FROM tbl_product p
-                  LEFT JOIN tbl_product_details pd ON p.product = pd.product_id AND pd.input_name = '0'
                   LEFT JOIN tbl_product_shop ps ON p.product = ps.product
                   LEFT JOIN tbl_business b ON ps.business = b.business
                   LEFT JOIN (
@@ -144,7 +143,7 @@ function searchProductsWithOptions($auth, $searchTerm, $page, $limit, $sort, $ca
 			: mubbi_product_order_sql($sort);
 
 		$query = "SELECT DISTINCT p.product, p.name, p.description, p.keywords,
-                         pd.input_value as image, p.price, p.old_price, ps.business,
+                         p.price, p.old_price, ps.business,
                          b.name as business_name, b.slug as business_slug,
                          CASE
                            WHEN p.name LIKE ? THEN 1
@@ -154,7 +153,6 @@ function searchProductsWithOptions($auth, $searchTerm, $page, $limit, $sort, $ca
                            ELSE 5
                          END as rank_score
                   FROM tbl_product p
-                  LEFT JOIN tbl_product_details pd ON p.product = pd.product_id AND pd.input_name = '0'
                   LEFT JOIN tbl_product_shop ps ON p.product = ps.product
                   LEFT JOIN tbl_business b ON ps.business = b.business
                   WHERE p.status = 1 AND b.status = 1" . $catWhere . $stateClause['sql'] . $verifiedSql . ' AND ' . implode(' AND ', $whereClause) . '
@@ -179,7 +177,7 @@ function searchProductsWithOptions($auth, $searchTerm, $page, $limit, $sort, $ca
 				'name' => $row['name'],
 				'description' => $row['description'],
 				'keywords' => $row['keywords'] ?? '',
-				'image' => $row['image'] ? $auth->generate_url('asset/img/product/' . $row['image']) : '',
+				'image' => mubbi_product_cover_image_url($auth, $setting, $row['product']),
 				'price' => $row['price'],
 				'old_price' => $row['old_price'] ?? 0,
 				'discount' => $discount,
@@ -391,7 +389,7 @@ try {
             );
         }
     } else if ($searchType === 'products') {
-        $results = searchProductsWithOptions($auth, $searchTerm, $page, $limit, $sort, $catWhere, $searchState, $searchVerified);
+        $results = searchProductsWithOptions($auth, $setting, $searchTerm, $page, $limit, $sort, $catWhere, $searchState, $searchVerified);
     } else if ($searchType === 'all') {
         
         // Split the limit between businesses and products
@@ -452,7 +450,7 @@ try {
             }
         }
         
-        $productResults = searchProductsWithOptions($auth, $searchTerm, $page, $productLimit, $sort, $catWhere, $searchState, $searchVerified);
+        $productResults = searchProductsWithOptions($auth, $setting, $searchTerm, $page, $productLimit, $sort, $catWhere, $searchState, $searchVerified);
         foreach ($productResults as $productData) {
             $results[] = $productData;
         }

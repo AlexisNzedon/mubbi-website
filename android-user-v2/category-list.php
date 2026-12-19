@@ -232,14 +232,8 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 		
 		if ($products !== false) {
 			foreach ($products as $product) {
-				// Get product image
-				$pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"], 0);
-				$product_image = "";
-				if ($pimg && $pimg->num_rows > 0) {
-					$img_row = $pimg->fetch_assoc();
-					$product_image = $setting->generate_url('asset/img/product/'.$img_row["input_value"]);
-				}
-				
+				// Resolve modern or legacy product image storage.
+				$product_image = mubbi_product_cover_image_url($auth, $setting, $product["product"]);
 				// Get product rating and review count
 				$reviews = $auth->getData(true, 'tbl_review', array('product'=>$product["product"]));
 				$rt_cnt = 0;

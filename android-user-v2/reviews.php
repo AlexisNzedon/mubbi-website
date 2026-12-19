@@ -44,18 +44,7 @@ if ($rows && $rows->num_rows > 0) {
 			if ($pageProduct) {
 				$targetName = $pageProduct['name'];
 				$fullProdSlug = $pageProduct['slug'] ?? '';
-				$pimgRow = $auth->sqlSelect(
-					'SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=? LIMIT 1',
-					'ss',
-					$targetId,
-					'0'
-				);
-				if ($pimgRow && $pimgRow->num_rows > 0) {
-					$pimg = $pimgRow->fetch_assoc()['input_value'];
-					if ($pimg) {
-						$targetImage = $setting->generate_url('asset/img/product/' . $pimg);
-					}
-				}
+				$targetImage = mubbi_product_cover_image_url($auth, $setting, $targetId);
 				$_biz_id = $auth->getData('business', 'tbl_product_shop', ['product' => $targetId]);
 				if ($_biz_id) {
 					$businessSlug = $auth->getData('slug', 'tbl_business', ['business' => $_biz_id]) ?: '';

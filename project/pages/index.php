@@ -2,7 +2,7 @@
 $title = 'Signin';
 require_once('../assets/auth/header_login.php');
 ?>
-	<body class="hold-transition theme-yellow bg-img" style="background-image: url(<?php echo $auth->get_image('auth-bg','bk.jpg') ?>)" data-overlay="3">
+	<body class="hold-transition theme-yellow bg-img auth-refresh" style="background-image: url(<?php echo $auth->get_image('auth-bg','bk.jpg') ?>)" data-overlay="3">
 		
 		<div class="auth-2-outer row align-items-center h-p100 m-0">
 			<div class="auth-2">
@@ -42,4 +42,4 @@ require_once('../assets/auth/header_login.php');
 		</div>
 <?php
 require_once('../assets/auth/footer_login.php');
-?>		
+?>

@@ -18,6 +18,7 @@ require_once('../assets/php/User.php');
 		
 		<link rel="stylesheet" href="<?php echo $setting->file_url('assets/css/style.css')?>">
 		<link rel="stylesheet" href="<?php echo $setting->file_url('assets/css/skin_color.css')?>">
+		<link rel="stylesheet" href="<?php echo $setting->file_url('assets/css/admin-refresh.css')?>">
 		<link rel="stylesheet" href="<?php echo $setting->file_url('assets/plugins/toastr/toastr.min.css'); ?>">
 		<link rel="stylesheet" href="<?php echo $setting->file_url('assets/plugins/sweetalert2/sweetalert2.min.css'); ?>">
 		

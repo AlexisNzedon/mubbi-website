@@ -41,17 +41,33 @@ function mubbi_product_cover_image_url($auth, $setting, $productId) {
     if ($product === false) {
         return '';
     }
-    if (!empty($product['cover_image'])) {
-        return $setting->generate_url('asset/img/product/' . $product['cover_image']);
-    }
+    $cover = trim((string) ($product['cover_image'] ?? ''));
+    $isUsableImage = static function ($value) {
+        $value = strtolower(trim((string) $value));
+        return $value !== '' && !in_array(basename($value), ['mubbi.jpg', 'logo.jpg', 'logo.webp', 'banner.jpg', 'banner.webp'], true);
+    };
+    $toUrl = static function ($value) use ($setting) {
+        $value = trim((string) $value);
+        if (preg_match('~^https?://~i', $value)) {
+            return $value;
+        }
+        $value = ltrim($value, '/');
+        if (strpos($value, 'asset/img/product/') === 0) {
+            return $setting->generate_url($value);
+        }
+        return $setting->generate_url('asset/img/product/' . $value);
+    };
+
+    // Prefer the normalized image row. cover_image can still contain the
+    // default Mubbi icon on products whose real photos were uploaded later.
     if (mubbi_table_has_column($auth, 'tbl_product_image', 'file_name')) {
         $res = $auth->sqlSelect(
             'SELECT file_name FROM tbl_product_image WHERE product=? ORDER BY sort_order ASC LIMIT 1',
             's',
             $pid
         );
-        if ($res && ($row = $res->fetch_assoc()) && !empty($row['file_name'])) {
-            return $setting->generate_url('asset/img/product/' . $row['file_name']);
+        if ($res && ($row = $res->fetch_assoc()) && $isUsableImage($row['file_name'] ?? '')) {
+            return $toUrl($row['file_name']);
         }
     }
     $pimg = $auth->sqlSelect(
@@ -60,10 +76,10 @@ function mubbi_product_cover_image_url($auth, $setting, $productId) {
         $pid,
         '0'
     );
-    if ($pimg && ($row = $pimg->fetch_assoc()) && !empty($row['input_value'])) {
-        return $setting->generate_url('asset/img/product/' . $row['input_value']);
+    if ($pimg && ($row = $pimg->fetch_assoc()) && $isUsableImage($row['input_value'] ?? '')) {
+        return $toUrl($row['input_value']);
     }
-    return '';
+    return $isUsableImage($cover) ? $toUrl($cover) : '';
 }
 
 function mubbi_first_product_cover_for_business($auth, $setting, $businessId) {

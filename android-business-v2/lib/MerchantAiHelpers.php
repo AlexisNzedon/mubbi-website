@@ -131,6 +131,70 @@ class MerchantAiHelpers
         return ['ok' => true, 'quota' => $this->getQuota($userId)];
     }
 
+    private function getListingDailyLimit(): int
+    {
+        $conn = $this->auth->connect();
+        if (!$conn) return 15;
+        $res = $conn->query("SELECT setting_value FROM tbl_ai_settings WHERE setting_key='listing_daily_quota' LIMIT 1");
+        if ($res && ($row = $res->fetch_assoc())) return max(1, min(100, (int) $row['setting_value']));
+        return 15;
+    }
+
+    public function getListingQuota(string $userId): array
+    {
+        $conn = $this->auth->connect();
+        if (!$conn) throw new RuntimeException('Database unavailable');
+        $conn->query('CREATE TABLE IF NOT EXISTS `tbl_ai_listing_daily_usage` (
+          `user_id` varchar(64) NOT NULL, `usage_date` date NOT NULL,
+          `generation_count` int(11) NOT NULL DEFAULT 0,
+          PRIMARY KEY (`user_id`, `usage_date`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci');
+        $uid = $conn->real_escape_string($userId);
+        $date = $this->todayDateString();
+        $res = $conn->query("SELECT generation_count FROM tbl_ai_listing_daily_usage WHERE user_id='$uid' AND usage_date='$date' LIMIT 1");
+        $row = $res ? $res->fetch_assoc() : null;
+        $limit = $this->getListingDailyLimit();
+        return [
+            'limit' => $limit,
+            'used' => (int) ($row['generation_count'] ?? 0),
+            'remaining' => max(0, $limit - (int) ($row['generation_count'] ?? 0)),
+            'resets_at' => $this->nextMidnightIso(),
+            'resets_at_label' => $this->resetsAtLabel(),
+        ];
+    }
+
+    public function consumeListingQuota(string $userId): array
+    {
+        $conn = $this->auth->connect();
+        if (!$conn) throw new RuntimeException('Database unavailable');
+        $conn->query('CREATE TABLE IF NOT EXISTS `tbl_ai_listing_daily_usage` (
+          `user_id` varchar(64) NOT NULL, `usage_date` date NOT NULL,
+          `generation_count` int(11) NOT NULL DEFAULT 0,
+          PRIMARY KEY (`user_id`, `usage_date`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci');
+        $uid = $conn->real_escape_string($userId);
+        $date = $this->todayDateString();
+        $limit = $this->getListingDailyLimit();
+        $conn->begin_transaction();
+        try {
+            $conn->query("INSERT IGNORE INTO tbl_ai_listing_daily_usage (user_id, usage_date, generation_count) VALUES ('$uid', '$date', 0)");
+            $res = $conn->query("SELECT generation_count FROM tbl_ai_listing_daily_usage WHERE user_id='$uid' AND usage_date='$date' FOR UPDATE");
+            $row = $res ? $res->fetch_assoc() : null;
+            $used = (int) ($row['generation_count'] ?? 0);
+            if ($used >= $limit) {
+                $conn->commit();
+                $quota = $this->getListingQuota($userId);
+                return ['ok' => false, 'quota' => $quota, 'code' => 'DAILY_LIMIT_REACHED', 'message' => 'Daily AI product generation limit reached. Try again ' . $quota['resets_at_label'] . '.'];
+            }
+            $conn->query("UPDATE tbl_ai_listing_daily_usage SET generation_count = generation_count + 1 WHERE user_id='$uid' AND usage_date='$date'");
+            $conn->commit();
+        } catch (Throwable $e) {
+            $conn->rollback();
+            throw $e;
+        }
+        return ['ok' => true, 'quota' => $this->getListingQuota($userId)];
+    }
+
     private function nextMidnightIso(): string
     {
         $tz = $this->usageTimezone();

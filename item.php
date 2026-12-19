@@ -7,6 +7,61 @@
   require_once'asset/php/Auth.php';
   require_once'asset/php/SEO.php';
   $seo_helper_temp = new SEO();
+
+  /** Load both legacy product attributes and the normalized v2 image/spec tables. */
+  if (!function_exists('mubbi_item_product_info')) {
+    function mubbi_item_product_info($auth, string $productId): array {
+      $info = [];
+      $legacyRows = $auth->getData(true, 'tbl_product_details', ['product_id' => $productId]);
+      if (is_array($legacyRows)) {
+        foreach ($legacyRows as $row) {
+          if (isset($row['input_name'], $row['input_value']) && $row['input_value'] !== 'null') {
+            $info[$row['input_name']] = $row['input_value'];
+          }
+        }
+      }
+
+      try {
+        $images = $auth->sqlSelect(
+          'SELECT sort_order, file_name FROM tbl_product_image WHERE product=? ORDER BY sort_order ASC',
+          's',
+          $productId
+        );
+        if ($images) {
+          while ($image = $images->fetch_assoc()) {
+            $slot = (int) ($image['sort_order'] ?? 0);
+            if (!empty($image['file_name']) && !in_array(strtolower(basename($image['file_name'])), ['mubbi.jpg', 'logo.jpg', 'logo.webp', 'banner.jpg', 'banner.webp'], true)) {
+              $info[$slot] = $image['file_name'];
+            }
+          }
+        }
+      } catch (Throwable $e) {
+        // Older installations may not have the normalized image table yet.
+      }
+
+      try {
+        $specs = $auth->sqlSelect(
+          'SELECT spec_label, spec_value FROM tbl_product_spec WHERE product=? ORDER BY sort_order ASC',
+          's',
+          $productId
+        );
+        if ($specs) {
+          while ($spec = $specs->fetch_assoc()) {
+            $label = trim((string) ($spec['spec_label'] ?? ''));
+            $value = trim((string) ($spec['spec_value'] ?? ''));
+            if ($label !== '' && $value !== '' && !array_key_exists($label, $info)) {
+              $info[$label] = $value;
+            }
+          }
+        }
+      } catch (Throwable $e) {
+        // Older installations may not have normalized product specs yet.
+      }
+
+      if (empty($info[0])) $info[0] = 'Mubbi.jpg';
+      return $info;
+    }
+  }
   
   // Fetch product data for SEO
   $temp_auth = new Auth();
@@ -25,13 +80,7 @@
   $item_reviews = $temp_auth->getData(true,'tbl_reviews',array('review_id'=>$product_id));
   
   // Get product image
-  $pageProductInfo = $temp_auth->getData(true,'tbl_product_details',array('product_id'=>$product_id));
-  $infoArr = array();
-  for ($i=0; $i < count($pageProductInfo); $i++) {
-      if ($pageProductInfo[$i]["input_value"] != "null") {
-          $infoArr[$pageProductInfo[$i]["input_name"]] = $pageProductInfo[$i]["input_value"];
-      }
-  }
+  $infoArr = mubbi_item_product_info($temp_auth, $product_id);
   $product_image = !empty($infoArr[0]) ? $seo_helper_temp->generate_url('asset/img/product/'.$infoArr[0]) : $seo_helper_temp->generate_url('asset/img/Mubbi.jpg');
   
   // Prepare SEO data
@@ -74,13 +123,7 @@
     $pageBiz = $auth->getData(false,'tbl_business',array('business'=>$_biz_id));
     $_buid = $pageBiz["user"];
     $pageSubCat = $auth->getData(false,'tbl_category',array('id'=>$pageProduct["sub_cat"]));
-    $pageProductInfo = $auth->getData(true,'tbl_product_details',array('product_id'=>$product_id));
-    $infoArr = array();
-    for ($i=0; $i < count($pageProductInfo); $i++) {
-        if ($pageProductInfo[$i]["input_value"] != "null") {
-            $infoArr[$pageProductInfo[$i]["input_name"]] = $pageProductInfo[$i]["input_value"];
-        }
-    }
+    $infoArr = mubbi_item_product_info($auth, $product_id);
     $pageCat = $auth->getData(false,'tbl_category',array('id'=>$pageSubCat["parent"]));
     $colors = false;
     if (array_key_exists('color', $infoArr)) {
@@ -170,6 +213,7 @@
                       </div>
                     </div>
                   </div>
+                  <?php if (array_key_exists(1, $infoArr)) { ?>
                   <div class="tab-pane fade" id="v-pills-1" role="tabpanel" aria-labelledby="v-pills-1-tab">
                     <div class="shop_single_navmenu_content mb-3 text-center">
                       <a class="product_popup popup-img" href="<?php echo $setting->generate_url('asset/img/product/'.$infoArr[1]) ?>"><span class="flaticon-full-screen"></span></a>
@@ -180,6 +224,7 @@
                       </div>
                     </div>
                   </div>
+                  <?php } ?>
                   <?php if(array_key_exists(2, $infoArr)){ ?>
                   <div class="tab-pane fade" id="v-pills-2" role="tabpanel" aria-labelledby="v-pills-2-tab">
                     <div class="shop_single_navmenu_content mb-3 text-center">
@@ -285,7 +330,7 @@
                 </div>
                 <div class="nav d-flex nav-pills me-3 mb-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                   <button class="nav-link me-1 mb-1 active" id="v-pills-0-tab" data-bs-toggle="pill" data-bs-target="#v-pills-0" type="button" role="tab" aria-controls="v-pills-0" aria-selected="true"><img src="<?php echo $setting->generate_url('asset/img/product/'.$infoArr[0]) ?>" alt=""></button>
-                  <button class="nav-link me-1 mb-1" id="v-pills-1-tab" data-bs-toggle="pill" data-bs-target="#v-pills-1" type="button" role="tab" aria-controls="v-pills-1" aria-selected="false"><img src="<?php echo $setting->generate_url('asset/img/product/'.$infoArr[1]) ?>" alt=""></button>
+                  <?php if (array_key_exists(1, $infoArr)) { ?><button class="nav-link me-1 mb-1" id="v-pills-1-tab" data-bs-toggle="pill" data-bs-target="#v-pills-1" type="button" role="tab" aria-controls="v-pills-1" aria-selected="false"><img src="<?php echo $setting->generate_url('asset/img/product/'.$infoArr[1]) ?>" alt=""></button><?php } ?>
                   <?php if(array_key_exists(2, $infoArr)){ ?>
                   <button class="nav-link me-1 mb-1" id="v-pills-2-tab" data-bs-toggle="pill" data-bs-target="#v-pills-2" type="button" role="tab" aria-controls="v-pills-2" aria-selected="false"><img src="<?php echo $setting->generate_url('asset/img/product/'.$infoArr[2]) ?>" alt=""></button>
                   <?php }if(array_key_exists(3, $infoArr)){ ?>
@@ -1013,7 +1058,7 @@
                 }
                 $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
                 $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-                $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                 $get_shop = $auth->getData('shop','tbl_product_shop',array('product'=>$product["product"]));
                 $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
                 $p_reviews = $auth->getData(true,'tbl_reviews',array('review_id'=>$product["product"]));

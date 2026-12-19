@@ -43,5 +43,7 @@
 	// Code we want to run on every page/script
 	date_default_timezone_set('Africa/Lagos'); 
 	// error_reporting(0);
-	session_set_cookie_params(['samesite' => 'Strict']);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+		session_set_cookie_params(['samesite' => 'Strict']);
+		session_start();
+	}

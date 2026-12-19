@@ -10,12 +10,27 @@ class AIService extends Connection {
     private $baseUrl;
     private $cacheEnabled;
     private $cacheTTL;
-    private $provider; // 'openai' or 'gemini'
+    private $provider; // 'openai', 'gemini', or 'anthropic'
     /** @var array<string, array{apiKey:string,model:string,baseUrl:string}> */
     private $providerConfigs = [];
 
-    public function __construct() {
+    public function __construct(array $providerOverride = []) {
         $this->initProviderConfigs();
+        $overrideProvider = strtolower(trim((string) ($providerOverride['provider'] ?? '')));
+        if (in_array($overrideProvider, ['gemini', 'openai', 'anthropic'], true)
+            && !empty($providerOverride['apiKey']) && !empty($providerOverride['model'])) {
+            $this->providerConfigs = [
+                $overrideProvider => [
+                    'apiKey' => (string) $providerOverride['apiKey'],
+                    'model' => (string) $providerOverride['model'],
+                    'baseUrl' => rtrim((string) ($providerOverride['baseUrl'] ?? ''), '/')
+                        ?: ($overrideProvider === 'gemini'
+                            ? 'https://generativelanguage.googleapis.com/v1beta'
+                            : ($overrideProvider === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com/v1')),
+                ],
+            ];
+            $this->setActiveProvider($overrideProvider);
+        }
         $this->cacheEnabled = defined('AI_CACHE_ENABLED') ? AI_CACHE_ENABLED : true;
         $this->cacheTTL = defined('AI_CACHE_TTL') ? AI_CACHE_TTL : 3600;
 
@@ -219,7 +234,15 @@ class AIService extends Connection {
                 'baseUrl' => defined('GEMINI_BASE_URL') ? GEMINI_BASE_URL : 'https://generativelanguage.googleapis.com/v1beta',
             ];
         }
-        if (defined('AI_ENABLE_OPENAI_FALLBACK') && AI_ENABLE_OPENAI_FALLBACK
+        if (defined('ANTHROPIC_API_KEY') && ANTHROPIC_API_KEY !== '') {
+            $this->providerConfigs['anthropic'] = [
+                'apiKey' => ANTHROPIC_API_KEY,
+                'model' => defined('ANTHROPIC_MODEL') && ANTHROPIC_MODEL !== '' ? ANTHROPIC_MODEL : 'claude-haiku-5-5',
+                'baseUrl' => defined('ANTHROPIC_BASE_URL') ? ANTHROPIC_BASE_URL : 'https://api.anthropic.com',
+            ];
+        }
+        $openAiSelected = defined('AI_PROVIDER') && strtolower((string) AI_PROVIDER) === 'openai';
+        if (($openAiSelected || (defined('AI_ENABLE_OPENAI_FALLBACK') && AI_ENABLE_OPENAI_FALLBACK))
             && defined('OPENAI_API_KEY') && OPENAI_API_KEY !== '') {
             $this->providerConfigs['openai'] = [
                 'apiKey' => OPENAI_API_KEY,
@@ -227,9 +250,30 @@ class AIService extends Connection {
                 'baseUrl' => defined('OPENAI_BASE_URL') ? OPENAI_BASE_URL : 'https://api.openai.com/v1',
             ];
         }
+        if (defined('AI_DATABASE_PROVIDER_CONFIG') && is_array(AI_DATABASE_PROVIDER_CONFIG)) {
+            $dbConfig = AI_DATABASE_PROVIDER_CONFIG;
+            $dbProvider = strtolower((string) ($dbConfig['provider'] ?? ''));
+            if (in_array($dbProvider, ['gemini', 'openai', 'anthropic'], true)
+                && !empty($dbConfig['apiKey'])) {
+                $defaultModel = $dbProvider === 'anthropic' ? 'claude-haiku-5-5'
+                    : ($dbProvider === 'gemini' ? 'gemini-2.5-flash-lite' : 'gpt-3.5-turbo');
+                $defaultBaseUrl = $dbProvider === 'anthropic' ? 'https://api.anthropic.com'
+                    : ($dbProvider === 'gemini' ? 'https://generativelanguage.googleapis.com/v1beta' : 'https://api.openai.com/v1');
+                $this->providerConfigs[$dbProvider] = [
+                    'apiKey' => (string) $dbConfig['apiKey'],
+                    'model' => trim((string) ($dbConfig['model'] ?? '')) ?: $defaultModel,
+                    'baseUrl' => rtrim(trim((string) ($dbConfig['baseUrl'] ?? '')), '/') ?: $defaultBaseUrl,
+                ];
+            }
+        }
 
-        if (isset($this->providerConfigs['gemini'])) {
+        $preferredProvider = defined('AI_PROVIDER') ? strtolower((string) AI_PROVIDER) : '';
+        if ($preferredProvider !== '' && isset($this->providerConfigs[$preferredProvider])) {
+            $this->setActiveProvider($preferredProvider);
+        } elseif (isset($this->providerConfigs['gemini'])) {
             $this->setActiveProvider('gemini');
+        } elseif (isset($this->providerConfigs['anthropic'])) {
+            $this->setActiveProvider('anthropic');
         } elseif (isset($this->providerConfigs['openai'])) {
             $this->setActiveProvider('openai');
         } else {
@@ -251,19 +295,170 @@ class AIService extends Connection {
         $this->baseUrl = $c['baseUrl'];
     }
 
+    public function isConfigured(): bool {
+        return $this->apiKey !== '' && $this->model !== '';
+    }
+
+    /** Generate a product listing from image bytes using the active, feature-specific provider. */
+    public function generateProductListingDraft(array $images, string $note, array $categories, string $pricingContext = ''): array {
+        if (!$this->isConfigured()) {
+            return ['error' => true, 'message' => 'Product listing AI is not configured.', 'code' => 'AI_NOT_CONFIGURED'];
+        }
+        $categoryText = '';
+        foreach ($categories as $category) {
+            if (is_array($category) && !empty($category['name'])) {
+                $categoryText .= '- ' . (int) ($category['id'] ?? 0) . ': ' . trim((string) $category['name']) . "\n";
+            }
+        }
+        $prompt = "Analyze these product photos and create an accurate online product listing. Do not invent facts not visible or provided. Return only JSON with keys title, description, category_id, category_name, specs (array of {label,value}), suggested_price (integer in NGN, zero if unavailable). Choose category_id/name only from this list; use 0/empty if no match. Suggest a price only when seller-provided pricing context below supports it; never guess a price from photos alone.\nCategories:\n" . $categoryText;
+        if ($note !== '') $prompt .= "\nSeller notes: " . $note;
+        if ($pricingContext !== '') $prompt .= "\nSeller-provided cost or target price range (NGN): " . $pricingContext . "\nUse that context to offer a cautious suggested selling price.";
+
+        if ($this->provider === 'anthropic') {
+            $content = [['type' => 'text', 'text' => $prompt]];
+            foreach ($images as $image) {
+                $content[] = ['type' => 'image', 'source' => [
+                    'type' => 'base64', 'media_type' => $image['mime'], 'data' => $image['data'],
+                ]];
+            }
+            $payload = [
+                'model' => $this->model,
+                'max_tokens' => 1800,
+                'messages' => [['role' => 'user', 'content' => $content]],
+                'output_config' => ['format' => [
+                    'type' => 'json_schema',
+                    'schema' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'title' => ['type' => 'string'],
+                            'description' => ['type' => 'string'],
+                            'category_id' => ['type' => 'integer'],
+                            'category_name' => ['type' => 'string'],
+                            'specs' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                                'label' => ['type' => 'string'], 'value' => ['type' => 'string'],
+                            ], 'required' => ['label', 'value'], 'additionalProperties' => false]],
+                            'suggested_price' => ['type' => 'integer'],
+                        ],
+                        'required' => ['title', 'description', 'category_id', 'category_name', 'specs', 'suggested_price'],
+                        'additionalProperties' => false,
+                    ],
+                ]],
+            ];
+            $url = $this->baseUrl . '/v1/messages';
+        } elseif ($this->provider === 'gemini') {
+            $parts = [['text' => $prompt]];
+            foreach ($images as $image) {
+                $parts[] = ['inline_data' => ['mime_type' => $image['mime'], 'data' => $image['data']]];
+            }
+            $payload = [
+                'contents' => [['role' => 'user', 'parts' => $parts]],
+                'generationConfig' => ['temperature' => 0.2, 'responseMimeType' => 'application/json', 'maxOutputTokens' => 2048],
+            ];
+            $url = $this->baseUrl . '/models/' . rawurlencode($this->model) . ':generateContent?key=' . urlencode($this->apiKey);
+        } else {
+            $content = [['type' => 'text', 'text' => $prompt]];
+            foreach ($images as $image) {
+                $content[] = ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $image['mime'] . ';base64,' . $image['data']]];
+            }
+            $payload = [
+                'model' => $this->model,
+                'messages' => [['role' => 'user', 'content' => $content]],
+                'temperature' => 0.2,
+                'response_format' => ['type' => 'json_object'],
+            ];
+            $url = $this->baseUrl . '/chat/completions';
+        }
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $this->apiKey],
+            CURLOPT_TIMEOUT => 75,
+        ]);
+        // Gemini uses the key query parameter; no bearer auth is required.
+        if ($this->provider === 'gemini') curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        if ($this->provider === 'anthropic') curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json', 'x-api-key: ' . $this->apiKey, 'anthropic-version: 2026-10-21',
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+        if ($response === false) {
+            return ['error' => true, 'message' => 'Could not reach AI provider: ' . $curlError, 'code' => 'NETWORK_ERROR'];
+        }
+        $decoded = json_decode((string) $response, true);
+        if ($httpCode < 200 || $httpCode >= 300) {
+            $message = $decoded['error']['message'] ?? 'AI provider returned an error.';
+            return ['error' => true, 'message' => (string) $message, 'code' => 'AI_PROVIDER_ERROR', 'http_code' => $httpCode];
+        }
+        if ($this->provider === 'gemini') {
+            $text = $decoded['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        } elseif ($this->provider === 'anthropic') {
+            // Claude may return thinking, redacted_thinking, and text blocks in
+            // the same response. The generated JSON is in a text block, which
+            // is not guaranteed to be content[0].
+            $textBlocks = [];
+            foreach (($decoded['content'] ?? []) as $block) {
+                if (is_array($block) && ($block['type'] ?? '') === 'text'
+                    && isset($block['text']) && is_string($block['text'])) {
+                    $textBlocks[] = $block['text'];
+                }
+            }
+            $text = implode("\n", $textBlocks);
+        } else {
+            $text = $decoded['choices'][0]['message']['content'] ?? '';
+        }
+        if (is_array($text)) $text = $this->normalizeAIContent($text);
+        $text = trim((string) $text);
+        $text = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text);
+        $draft = json_decode($text, true);
+        if (!is_array($draft)) {
+            return ['error' => true, 'message' => 'AI returned an unreadable product draft. Please try again.', 'code' => 'INVALID_RESPONSE'];
+        }
+        $specs = [];
+        foreach (($draft['specs'] ?? []) as $spec) {
+            if (!is_array($spec)) continue;
+            $label = trim((string) ($spec['label'] ?? ''));
+            $value = trim((string) ($spec['value'] ?? ''));
+            if ($label !== '' && $value !== '') $specs[] = ['label' => $label, 'value' => $value];
+        }
+        return ['error' => false, 'draft' => [
+            'title' => trim((string) ($draft['title'] ?? '')),
+            'description' => trim((string) ($draft['description'] ?? '')),
+            'category_id' => isset($draft['category_id']) ? (int) $draft['category_id'] : null,
+            'category_name' => trim((string) ($draft['category_name'] ?? '')),
+            'specs' => $specs,
+            'suggested_price' => max(0, (int) ($draft['suggested_price'] ?? 0)),
+        ]];
+    }
+
     /**
      * Call Gemini chat API. OpenAI fallback only when AI_ENABLE_OPENAI_FALLBACK is true.
      */
     private function callChatAPI($query, $systemPrompt, $conversationHistory = []) {
-        if (!isset($this->providerConfigs['gemini'])) {
+        if (!$this->providerConfigs) {
             return [
                 'error' => true,
-                'message' => 'AI service not configured. Set GEMINI_API_KEY in ai-config.local.php.',
+                'message' => 'AI service is not configured. Set a provider API key in AI settings.',
                 'code' => 'AI_NOT_CONFIGURED',
             ];
         }
 
-        $this->setActiveProvider('gemini');
+        $preferredProvider = defined('AI_PROVIDER') ? strtolower((string) AI_PROVIDER) : '';
+        if (!isset($this->providerConfigs[$preferredProvider])) {
+            $preferredProvider = isset($this->providerConfigs['gemini']) ? 'gemini'
+                : (isset($this->providerConfigs['anthropic']) ? 'anthropic' : 'openai');
+        }
+        $this->setActiveProvider($preferredProvider);
+        if ($preferredProvider === 'anthropic') {
+            return $this->callAnthropicAPI($query, $systemPrompt, $conversationHistory);
+        }
+        if ($preferredProvider === 'openai') {
+            return $this->callOpenAIAPI($query, $systemPrompt, $conversationHistory);
+        }
         $response = $this->callGeminiAPI($query, $systemPrompt, $conversationHistory);
 
         if (!$response['error']) {
@@ -325,6 +520,93 @@ class AIService extends Connection {
         $logFile = $logsDir . '/ai_assistant_' . date('Y-m-d') . '.log';
         $timestamp = date('Y-m-d H:i:s');
         @file_put_contents($logFile, "[{$timestamp}] {$message}" . PHP_EOL, FILE_APPEND | LOCK_EX);
+    }
+
+    /** Call Anthropic Messages API for chat using the independently selected chat provider. */
+    private function callAnthropicAPI($query, $systemPrompt, $conversationHistory = []) {
+        if (empty($this->apiKey)) {
+            return ['error' => true, 'message' => 'AI service is not configured. Set an Anthropic API key in AI settings.', 'code' => 'AI_NOT_CONFIGURED'];
+        }
+
+        $messages = [];
+        foreach ($conversationHistory as $msg) {
+            if (!is_array($msg) || !isset($msg['content'])) continue;
+            $messages[] = [
+                'role' => ($msg['role'] ?? '') === 'user' ? 'user' : 'assistant',
+                'content' => (string) $msg['content'],
+            ];
+        }
+        $messages[] = ['role' => 'user', 'content' => (string) $query];
+        $payload = [
+            'model' => $this->model,
+            'system' => $systemPrompt,
+            'messages' => $messages,
+            'max_tokens' => 2048,
+        ];
+        // DB-backed chat history can contain malformed UTF-8. Without this
+        // flag json_encode returns false and cURL sends an empty request body.
+        $requestBody = json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($requestBody === false) {
+            return ['error' => true, 'message' => 'Could not prepare the chat request. Please try again.', 'code' => 'REQUEST_ENCODING_ERROR'];
+        }
+
+        $url = rtrim($this->baseUrl, '/') . '/v1/messages';
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $requestBody,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'x-api-key: ' . $this->apiKey,
+                'anthropic-version: 2026-10-21',
+            ],
+            CURLOPT_TIMEOUT => 60,
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($response === false) {
+            return ['error' => true, 'message' => 'Network error: ' . $curlError, 'code' => 'NETWORK_ERROR'];
+        }
+        $data = json_decode((string) $response, true);
+        if ($httpCode < 200 || $httpCode >= 300) {
+            $errorMessage = (string) ($data['error']['message'] ?? 'Anthropic API returned an error.');
+            $lowerMessage = strtolower($errorMessage);
+            if ($httpCode === 429) {
+                $isQuota = strpos($lowerMessage, 'quota') !== false || strpos($lowerMessage, 'credit') !== false
+                    || strpos($lowerMessage, 'billing') !== false;
+                return [
+                    'error' => true,
+                    'message' => $isQuota ? 'Anthropic API quota or billing limit reached. Check the Anthropic account billing.' : 'Anthropic is busy. Please try again shortly.',
+                    'code' => $isQuota ? 'QUOTA_EXCEEDED' : 'RATE_LIMIT_EXCEEDED',
+                    'http_code' => $httpCode,
+                    'quota_exceeded' => $isQuota,
+                ];
+            }
+            return ['error' => true, 'message' => $errorMessage, 'code' => 'AI_SERVICE_ERROR', 'http_code' => $httpCode];
+        }
+
+        $textBlocks = [];
+        foreach (($data['content'] ?? []) as $block) {
+            if (is_array($block) && ($block['type'] ?? '') === 'text' && isset($block['text'])) {
+                $textBlocks[] = (string) $block['text'];
+            }
+        }
+        $aiResponse = trim(implode("\n", $textBlocks));
+        if ($aiResponse === '') {
+            return ['error' => true, 'message' => 'Invalid response from Anthropic AI service.', 'code' => 'INVALID_RESPONSE'];
+        }
+        return [
+            'error' => false,
+            'message' => 'Success',
+            'data' => [
+                'response' => $aiResponse,
+                'usage' => $data['usage'] ?? [],
+            ],
+        ];
     }
     
     /**

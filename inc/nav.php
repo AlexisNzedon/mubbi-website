@@ -252,6 +252,7 @@
                            $cartProduct = $auth->getData(false,'tbl_product',array('product'=>$auth->XSS($cartProductId)));
                            $cartProductInfo = $auth->getData(true,'tbl_product_details',array('product_id'=>$cartProductId));
                            $cartInfoArr = array();
+                           $cartInfoArr[0] = mubbi_product_cover_filename($auth, $cartProductId, $cartProduct);
                            if ($cartProductInfo !== false) {
                               for ($i=0; $i < count($cartProductInfo); $i++) { 
                                   $cartInfoArr[$cartProductInfo[$i]["input_name"]] = $cartProductInfo[$i]["input_value"];

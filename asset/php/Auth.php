@@ -1,5 +1,6 @@
 <?php
 	require_once('Connection.php');
+	require_once __DIR__ . '/product_media_helpers.php';
 
 	class Auth extends Connection {
 

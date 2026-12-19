@@ -86,7 +86,10 @@ if($_SERVER['REQUEST_METHOD'] == "GET"){
 	$featured_products = $auth->getData('table','tbl_product WHERE status=1 order by rand() LIMIT 12');
 	if($featured_products !== false) {
 		foreach($featured_products as $product) {
-			$pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+			if (!is_array($product) || empty($product['product'])) {
+				continue;
+			}
+			$pimgUrl = mubbi_product_cover_image_url($auth, $setting, $product["product"]);
 			
 			// Get business information
 			$_prod_biz_id = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
@@ -105,7 +108,7 @@ if($_SERVER['REQUEST_METHOD'] == "GET"){
 				$p_rating = round($total/$rt_cnt,2);
 			}
 			
-			$pro = array("proID"=>$product["product"],"proSlug"=>$product["slug"],"proName"=>$product["name"],"proPrice"=>$auth->naira($product["price"]), "proImg"=>$setting->generate_url('asset/img/product/'.$pimg),"bizName"=>$prodBizName,"p_rating"=>$p_rating,"p_review"=>$rt_cnt." review(s)","proViews"=>mubbi_product_views($product));
+			$pro = array("proID"=>$product["product"],"proSlug"=>$product["slug"],"proName"=>$product["name"],"proPrice"=>$auth->naira($product["price"]), "proImg"=>$pimgUrl,"bizName"=>$prodBizName,"p_rating"=>$p_rating,"p_review"=>$rt_cnt." review(s)","proViews"=>mubbi_product_views($product));
 			array_push($proArray, $pro);
 		}
 	}

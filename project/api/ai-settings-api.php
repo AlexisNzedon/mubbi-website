@@ -37,9 +37,48 @@ if ($action === 'save_ai_settings') {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
 
     $keys = [
-        'provider', 'api_key', 'model', 'base_url',
+        'provider', 'model', 'base_url',
         'show_floating_button', 'daily_quota',
+        'listing_enabled', 'listing_daily_quota', 'listing_provider', 'listing_model', 'listing_high_accuracy_model', 'listing_base_url',
     ];
+    if (isset($_POST['listing_api_key']) && trim((string) $_POST['listing_api_key']) !== '') {
+        $keys[] = 'listing_api_key';
+    }
+
+    if (isset($_POST['api_key']) && trim((string) $_POST['api_key']) !== '') {
+        $keys[] = 'api_key';
+    }
+
+    if (isset($_POST['provider'])) {
+        $chatProvider = strtolower(trim((string) $_POST['provider']));
+        if (!in_array($chatProvider, ['gemini', 'openai', 'anthropic'], true)) {
+            echo json_encode(['success' => false, 'message' => 'Invalid AI chat provider']);
+            exit;
+        }
+        $providerRes = $db->query("SELECT setting_value FROM tbl_ai_settings WHERE setting_key='provider' LIMIT 1");
+        $storedProvider = $providerRes ? (string) (($providerRes->fetch_assoc()['setting_value'] ?? '')) : '';
+        if ($storedProvider !== '' && $storedProvider !== $chatProvider
+            && (!isset($_POST['api_key']) || trim((string) $_POST['api_key']) === '')) {
+            echo json_encode(['success' => false, 'message' => 'Enter the API key for the new provider before switching.']);
+            exit;
+        }
+    }
+
+    if (isset($_POST['listing_provider']) && !in_array($_POST['listing_provider'], ['gemini', 'openai', 'anthropic'], true)) {
+        echo json_encode(['success' => false, 'message' => 'Invalid product generation provider']);
+        exit;
+    }
+    if (isset($_POST['listing_daily_quota'])) {
+        $limit = filter_var($_POST['listing_daily_quota'], FILTER_VALIDATE_INT);
+        if ($limit === false || $limit < 1 || $limit > 100) {
+            echo json_encode(['success' => false, 'message' => 'Daily product generation limit must be between 1 and 100']);
+            exit;
+        }
+    }
+    if (isset($_POST['listing_enabled']) && !in_array((string) $_POST['listing_enabled'], ['0', '1'], true)) {
+        echo json_encode(['success' => false, 'message' => 'Invalid product generation enabled value']);
+        exit;
+    }
 
     $success = true;
     foreach ($keys as $key) {

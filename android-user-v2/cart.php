@@ -117,7 +117,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 			foreach ($_cart as $cart) {
 				$cnt++;
 				$product = $auth->getData(false,'tbl_product',array('product'=>'PID-'.$cart["pid"]));
-				$pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+				$pimgUrl = mubbi_product_cover_image_url($auth, $setting, $product["product"]);
 				$product_price += $cart["qty"]*$product["price"];
 				$get_shop = $auth->getData(true,'tbl_product_shop',array('product'=>$product["product"],'status'=>1));
 				$get_biz_id = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
@@ -168,7 +168,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 				$qty = $cart["qty"];
 				$total = $cart["qty"]*$product["price"];
 				$totalAmt = $auth->naira($cart["qty"]*$product["price"]);
-				$res = array("prodID"=>$prd_id, "prodSlug"=>$product["slug"], "prod_name"=>$prd_name, "prodImg"=>$setting->generate_url('asset/img/product/'.$pimg), "color"=>$color, "size"=>$size, "shop"=>$shop, "vendor"=>$bizName, "bizVerified"=>$bizVerified, "ship_from"=>$shipFrom, "shipTo"=>$ship_to, "amt"=>$amt, "price"=>$price, "totalQty"=>$TotalQty, "qty"=>$qty, "total"=>$total, "totalAmt"=>$totalAmt);
+				$res = array("prodID"=>$prd_id, "prodSlug"=>$product["slug"], "prod_name"=>$prd_name, "prodImg"=>$pimgUrl, "color"=>$color, "size"=>$size, "shop"=>$shop, "vendor"=>$bizName, "bizVerified"=>$bizVerified, "ship_from"=>$shipFrom, "shipTo"=>$ship_to, "amt"=>$amt, "price"=>$price, "totalQty"=>$TotalQty, "qty"=>$qty, "total"=>$total, "totalAmt"=>$totalAmt);
 				array_push($cartArr, $res);
 			}
 		}

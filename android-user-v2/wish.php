@@ -23,23 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 					continue;
 				}
 
-				$pImg = $auth->getData('tableAll', "tbl_product_details where product_id='" . $cart['product'] . "' and input_name='0'");
-
-				if (!$pImg || !is_array($pImg) || empty($pImg['input_value'])) {
-
-					$pImgFallback = $auth->sqlSelect(
-						'SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=? ORDER BY id ASC LIMIT 1',
-						'ss',
-						$cart['product'],
-						'0'
-					);
-
-					if ($pImgFallback && $pImgFallback->num_rows > 0) {
-						$pImg = $pImgFallback->fetch_assoc();
-					}
-				}
-
-				$imgFile = (is_array($pImg) && !empty($pImg['input_value'])) ? $pImg['input_value'] : '';
+				$imgUrl = mubbi_product_cover_image_url($auth, $setting, $cart['product']);
 
 				$biz = null;
 				$businessId = !empty($cart['business']) ? $cart['business'] : null;
@@ -90,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 					'product' => $pro['name'],
 					'biz' => $biz['name'],
 					'price' => $auth->naira($pro['price']),
-					'wishImg' => $imgFile !== '' ? $auth->generate_url('asset/img/product/' . $imgFile) : '',
+					'wishImg' => $imgUrl,
 				);
 
 				array_push($wisharray, $wishArr);

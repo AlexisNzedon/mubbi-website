@@ -39,7 +39,7 @@
               <?php $sql = $auth->getData("table","tbl_cart where type='wishlist' and user='".$user_data['unique_id']."'");if($sql !== false){foreach($sql as $cart){
                 $pro = $auth->getData(false,"tbl_product",array("product"=>$cart['product']));
                 $prod = $auth->getData(false,"tbl_product_details",array("product_id"=>$cart['product']));
-                $pImg = $auth->getData("tableAll","tbl_product_details where product_id='".$cart['product']."' and input_name='0'");
+$pImg = array("input_value" => mubbi_product_cover_filename($auth, $cart['product'], $pro));
                 $shop_id = $auth->getData(false,"tbl_product_shop",array("product"=>$cart['product']));
                 $shop = $auth->getData(false,"tbl_shop",array("shop"=>$shop_id['shop']));
                 $biz = $auth->getData(false,"tbl_business",array("business"=>$shop['business']));

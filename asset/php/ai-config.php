@@ -15,20 +15,21 @@ if (defined('DB_HOST') && defined('DB_DATABASE') && defined('DB_USERNAME') && de
             while ($_ai_row = $_ai_res->fetch_assoc()) {
                 $_ai_rows[$_ai_row['setting_key']] = $_ai_row['setting_value'];
             }
-            if (!empty($_ai_rows['api_key'])) {
-                $_provider = $_ai_rows['provider'] ?? 'gemini';
-                if ($_provider === 'gemini') {
-                    if (!defined('GEMINI_API_KEY')) define('GEMINI_API_KEY', $_ai_rows['api_key']);
-                    if (!defined('GEMINI_MODEL') && !empty($_ai_rows['model'])) define('GEMINI_MODEL', $_ai_rows['model']);
-                    if (!defined('GEMINI_BASE_URL') && !empty($_ai_rows['base_url'])) define('GEMINI_BASE_URL', $_ai_rows['base_url']);
-                    $_ai_db_loaded = true;
-                } elseif ($_provider === 'openai') {
-                    if (!defined('OPENAI_API_KEY')) define('OPENAI_API_KEY', $_ai_rows['api_key']);
-                    if (!defined('OPENAI_MODEL') && !empty($_ai_rows['model'])) define('OPENAI_MODEL', $_ai_rows['model']);
-                    if (!defined('OPENAI_BASE_URL') && !empty($_ai_rows['base_url'])) define('OPENAI_BASE_URL', $_ai_rows['base_url']);
-                    if (!defined('AI_ENABLE_OPENAI_FALLBACK')) define('AI_ENABLE_OPENAI_FALLBACK', true);
-                    $_ai_db_loaded = true;
+            $_provider = strtolower((string) ($_ai_rows['provider'] ?? 'gemini'));
+            if (!empty($_ai_rows['api_key']) && in_array($_provider, ['gemini', 'openai', 'anthropic'], true)) {
+                if (!defined('AI_PROVIDER')) define('AI_PROVIDER', $_provider);
+                if (!defined('AI_DATABASE_PROVIDER_CONFIG')) {
+                    define('AI_DATABASE_PROVIDER_CONFIG', [
+                        'provider' => $_provider,
+                        'apiKey' => (string) $_ai_rows['api_key'],
+                        'model' => trim((string) ($_ai_rows['model'] ?? '')),
+                        'baseUrl' => trim((string) ($_ai_rows['base_url'] ?? '')),
+                    ]);
                 }
+                if ($_provider === 'openai' && !defined('AI_ENABLE_OPENAI_FALLBACK')) {
+                    define('AI_ENABLE_OPENAI_FALLBACK', true);
+                }
+                $_ai_db_loaded = true;
             }
         }
         $_ai_db->close();
@@ -52,6 +53,18 @@ if (!defined('GEMINI_MODEL') && getenv('GEMINI_MODEL') !== false) {
 }
 if (!defined('GEMINI_BASE_URL') && getenv('GEMINI_BASE_URL') !== false) {
     define('GEMINI_BASE_URL', getenv('GEMINI_BASE_URL'));
+}
+if (!defined('ANTHROPIC_API_KEY') && getenv('ANTHROPIC_API_KEY') !== false) {
+    define('ANTHROPIC_API_KEY', getenv('ANTHROPIC_API_KEY'));
+}
+if (!defined('ANTHROPIC_MODEL') && getenv('ANTHROPIC_MODEL') !== false) {
+    define('ANTHROPIC_MODEL', getenv('ANTHROPIC_MODEL'));
+}
+if (!defined('ANTHROPIC_BASE_URL') && getenv('ANTHROPIC_BASE_URL') !== false) {
+    define('ANTHROPIC_BASE_URL', getenv('ANTHROPIC_BASE_URL'));
+}
+if (!defined('AI_PROVIDER') && getenv('AI_PROVIDER') !== false) {
+    define('AI_PROVIDER', strtolower((string) getenv('AI_PROVIDER')));
 }
 
 if (!defined('AI_ENABLE_OPENAI_FALLBACK')) {

@@ -6,10 +6,10 @@ require_once __DIR__ . '/lib/AiAssistantLog.php';
 AiAssistantLog::init();
 AiAssistantLog::registerHandlers();
 
-// Load AI keys/model before user-v2 config so ai-config.local.php wins over defaults in config.php.
+// Load database configuration first, then apply the provider selected in admin AI settings.
 try {
-    require_once dirname(__DIR__) . '/asset/php/ai-config.php';
     require_once __DIR__ . '/api_bootstrap.php';
+    require_once dirname(__DIR__) . '/asset/php/ai-config.php';
     require_once __DIR__ . '/lib/MerchantHelpers.php';
     require_once __DIR__ . '/lib/MerchantAiHelpers.php';
     require_once dirname(__DIR__) . '/asset/php/AIService.php';
@@ -47,15 +47,6 @@ if (!$user) {
     exit;
 }
 
-if (!AIService::hasConfiguredProvider()) {
-    echo json_encode([
-        'error' => true,
-        'message' => 'AI assistant is not configured. Set GEMINI_API_KEY in asset/php/ai-config.local.php.',
-        'code' => 'AI_NOT_CONFIGURED',
-    ]);
-    exit;
-}
-
 $helpers = new MerchantHelpers($auth, $setting ?? null);
 $aiHelpers = new MerchantAiHelpers($auth, $helpers, $setting ?? null);
 $aiService = new AIService();
@@ -63,6 +54,15 @@ $aiService = new AIService();
 $action = strtolower(trim(str_replace('-', '_', $_POST['action'] ?? $_POST['type'] ?? 'chat')));
 $businessId = $auth->XSS($_POST['business_id'] ?? $_POST['business'] ?? '');
 $businessId = $aiHelpers->resolveBusinessId($userId, $businessId);
+
+if (!in_array($action, ['ai_settings', 'ai-settings', 'quota', 'generate_product_listing'], true)
+    && !$aiService->isConfigured()) {
+    ai_json_response([
+        'error' => true,
+        'message' => 'AI assistant is not configured. Set an AI provider key in admin settings.',
+        'code' => 'AI_NOT_CONFIGURED',
+    ], 503);
+}
 
 AiAssistantLog::write('INFO', 'Request', [
     'action' => $action,
@@ -132,13 +132,100 @@ switch ($action) {
             'show_floating_button' => ($_ai_rows['show_floating_button'] ?? '1') === '1',
             'daily_quota' => isset($_ai_rows['daily_quota']) ? (int) $_ai_rows['daily_quota'] : 5,
             'has_api_key' => !empty($_ai_rows['api_key']),
+            'listing_enabled' => ($_ai_rows['listing_enabled'] ?? '0') === '1',
+            'listing_daily_quota' => isset($_ai_rows['listing_daily_quota']) ? (int) $_ai_rows['listing_daily_quota'] : 15,
+            'listing_provider' => $_ai_rows['listing_provider'] ?? 'anthropic',
+            'listing_model' => $_ai_rows['listing_model'] ?? 'claude-haiku-5-5',
+            'listing_base_url' => $_ai_rows['listing_base_url'] ?? 'https://api.anthropic.com',
+            'listing_high_accuracy_model' => $_ai_rows['listing_high_accuracy_model'] ?? 'claude-sonnet-5-5',
+            'has_listing_api_key' => !empty($_ai_rows['listing_api_key']),
         ]);
 
     case 'quota':
         ai_json_response([
             'error' => false,
             'quota' => $aiHelpers->getQuota($userId),
+            'listing_quota' => $aiHelpers->getListingQuota($userId),
         ]);
+
+    case 'generate_product_listing':
+        $settingsConn = $auth->connect();
+        $listingSettings = [];
+        if ($settingsConn) {
+            $settingsRes = $settingsConn->query("SELECT setting_key, setting_value FROM tbl_ai_settings WHERE setting_key LIKE 'listing_%'");
+            if ($settingsRes) while ($settingsRow = $settingsRes->fetch_assoc()) $listingSettings[$settingsRow['setting_key']] = $settingsRow['setting_value'];
+        }
+        if (($listingSettings['listing_enabled'] ?? '0') !== '1') {
+            ai_json_response(['error' => true, 'message' => 'AI product generation is currently disabled.', 'code' => 'FEATURE_DISABLED'], 403);
+        }
+        $requestedBusinessId = trim((string) ($_POST['business_id'] ?? ''));
+        $ownedBusinesses = $helpers->businessIdsForUser($userId);
+        if ($requestedBusinessId !== '' && !in_array($requestedBusinessId, $ownedBusinesses, true)) {
+            ai_json_response(['error' => true, 'message' => 'You cannot generate listings for this business.', 'code' => 'FORBIDDEN'], 403);
+        }
+        if ($businessId === '') {
+            ai_json_response(['error' => true, 'message' => 'A business is required.', 'code' => 'INVALID_REQUEST'], 400);
+        }
+        $files = $_FILES['images'] ?? null;
+        if (!$files || !isset($files['tmp_name']) || !is_array($files['tmp_name']) || count($files['tmp_name']) !== 3) {
+            ai_json_response(['error' => true, 'message' => 'Select exactly 3 product photos.', 'code' => 'INVALID_PHOTO_COUNT'], 400);
+        }
+        $images = [];
+        foreach ($files['tmp_name'] as $index => $tmpName) {
+            if (($files['error'][$index] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($tmpName)) {
+                ai_json_response(['error' => true, 'message' => 'One or more product photos could not be uploaded.', 'code' => 'INVALID_IMAGE'], 400);
+            }
+            $size = (int) ($files['size'][$index] ?? 0);
+            if ($size <= 0 || $size > 8 * 1024 * 1024) ai_json_response(['error' => true, 'message' => 'Each photo must be smaller than 8 MB.', 'code' => 'INVALID_IMAGE'], 400);
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmpName);
+            if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) ai_json_response(['error' => true, 'message' => 'Use JPEG, PNG, or WebP product photos.', 'code' => 'INVALID_IMAGE'], 400);
+            $images[] = ['mime' => $mime, 'data' => base64_encode((string) file_get_contents($tmpName))];
+        }
+        $listingQuota = $aiHelpers->getListingQuota($userId);
+        if ($listingQuota['remaining'] <= 0) {
+            ai_json_response(['error' => true, 'message' => 'Daily AI product generation limit reached. Try again ' . $listingQuota['resets_at_label'] . '.', 'code' => 'DAILY_LIMIT_REACHED', 'listing_quota' => $listingQuota], 429);
+        }
+        $provider = strtolower(trim((string) ($listingSettings['listing_provider'] ?? 'anthropic')));
+        $listingKey = (string) ($listingSettings['listing_api_key'] ?? '');
+        $listingModel = trim((string) ($listingSettings['listing_model'] ?? ''));
+        if (!in_array($provider, ['gemini', 'openai', 'anthropic'], true) || $listingKey === '' || $listingModel === '') {
+            ai_json_response(['error' => true, 'message' => 'AI product generation is not configured. Ask an administrator to finish its settings.', 'code' => 'AI_NOT_CONFIGURED', 'listing_quota' => $listingQuota], 503);
+        }
+        $highAccuracy = $provider === 'anthropic' && ($_POST['quality'] ?? '') === 'high_accuracy';
+        $selectedModel = $highAccuracy
+            ? trim((string) ($listingSettings['listing_high_accuracy_model'] ?? ''))
+            : $listingModel;
+        if ($selectedModel === '') {
+            ai_json_response(['error' => true, 'message' => 'The higher accuracy Claude model is not configured.', 'code' => 'AI_NOT_CONFIGURED', 'listing_quota' => $listingQuota], 503);
+        }
+        // Reserve quota before calling the provider so concurrent requests cannot overspend the daily cap.
+        try {
+            $consumed = $aiHelpers->consumeListingQuota($userId);
+        } catch (Throwable $e) {
+            AiAssistantLog::write('ERROR', 'Could not reserve product listing quota: ' . $e->getMessage(), ['user_id' => $userId]);
+            ai_json_response(['error' => true, 'message' => 'Could not check the AI product generation limit. Please try again.', 'code' => 'QUOTA_CHECK_FAILED'], 500);
+        }
+        if (!$consumed['ok']) ai_json_response(['error' => true, 'message' => $consumed['message'], 'code' => $consumed['code'], 'listing_quota' => $consumed['quota']], 429);
+        $listingAi = new AIService([
+            'provider' => $provider,
+            'apiKey' => $listingKey,
+            'model' => $selectedModel,
+            'baseUrl' => (string) ($listingSettings['listing_base_url'] ?? 'https://api.anthropic.com'),
+        ]);
+        $categories = json_decode((string) ($_POST['categories_json'] ?? '[]'), true);
+        if (!is_array($categories)) $categories = [];
+        $note = trim(substr((string) ($_POST['note'] ?? ''), 0, 1000));
+        try {
+            $pricingContext = trim(substr((string) ($_POST['pricing_context'] ?? ''), 0, 200));
+            $generation = $listingAi->generateProductListingDraft($images, $note, $categories, $pricingContext);
+        } catch (Throwable $e) {
+            AiAssistantLog::write('ERROR', 'Product listing generation failed: ' . $e->getMessage(), ['user_id' => $userId]);
+            ai_json_response(['error' => true, 'message' => 'Could not generate product details. Please try again.', 'code' => 'SERVER_ERROR', 'listing_quota' => $consumed['quota']], 500);
+        }
+        if (!empty($generation['error'])) {
+            ai_json_response(['error' => true, 'message' => $generation['message'] ?? 'AI generation failed.', 'code' => $generation['code'] ?? 'AI_SERVICE_ERROR', 'listing_quota' => $consumed['quota']], 502);
+        }
+        ai_json_response(['error' => false, 'draft' => $generation['draft'], 'listing_quota' => $consumed['quota']]);
 
     case 'ai_status':
     case 'ai-status':

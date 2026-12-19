@@ -49,11 +49,28 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 		$pageSubCat = $auth->getData(false,'tbl_category',array('id'=>$pageProduct["sub_cat"]));
 		$pageProductInfo = $auth->getData(true,'tbl_product_details',array('product_id'=>$product_id));
 		$infoArr = array();
-		for ($i=0; $i < count($pageProductInfo); $i++) {
-		    if ($pageProductInfo[$i]["input_value"] != "null") {
-		        $infoArr[$pageProductInfo[$i]["input_name"]] = $pageProductInfo[$i]["input_value"];
-		    }
+		if (is_array($pageProductInfo)) {
+			foreach ($pageProductInfo as $detail) {
+				if (isset($detail['input_name'], $detail['input_value']) && $detail['input_value'] !== 'null') {
+					$infoArr[$detail['input_name']] = $detail['input_value'];
+				}
+			}
 		}
+		// New seller uploads use tbl_product_image; keep compatibility with old detail rows.
+		try {
+			$imageRows = $auth->sqlSelect('SELECT sort_order,file_name FROM tbl_product_image WHERE product=? ORDER BY sort_order ASC', 's', $product_id);
+			if ($imageRows) {
+				while ($image = $imageRows->fetch_assoc()) {
+					$slot = (int) ($image['sort_order'] ?? 0);
+					if (!empty($image['file_name']) && !in_array(strtolower(basename($image['file_name'])), ['mubbi.jpg', 'logo.jpg', 'logo.webp', 'banner.jpg', 'banner.webp'], true)) {
+						$infoArr[$slot] = $image['file_name'];
+					}
+				}
+			}
+		} catch (Throwable $e) {
+			// Older installations may not have the normalized image table yet.
+		}
+		if (empty($infoArr[0])) $infoArr[0] = 'Mubbi.jpg';
 		$pageCat = $auth->getData(false,'tbl_category',array('id'=>$pageSubCat["parent"]));
 		$colors = false;
 		if (array_key_exists('color', $infoArr)) {
@@ -198,6 +215,21 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
          array_push($prdSpecs,$get);
 		}
 
+		try {
+			$specRows = $auth->sqlSelect('SELECT spec_label,spec_value FROM tbl_product_spec WHERE product=? ORDER BY sort_order ASC', 's', $product_id);
+			if ($specRows) {
+				while ($spec = $specRows->fetch_assoc()) {
+					$label = trim((string) ($spec['spec_label'] ?? ''));
+					$value = trim((string) ($spec['spec_value'] ?? ''));
+					if ($label !== '' && $value !== '') {
+						$prdSpecs[] = ['key' => ucwords($label), 'value' => ucwords($value)];
+					}
+				}
+			}
+		} catch (Throwable $e) {
+			// Existing detail fields still render if the normalized specs table is absent.
+		}
+
 		$_shops = $auth->sqlSelect('SELECT shop FROM tbl_shop WHERE business=? AND status=?', 'si', $_biz_id,1);
         $shops = array();
         if ($_shops && $_shops->num_rows > 0) {
@@ -215,8 +247,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
                 if ($product && is_array($product) && $product['status'] == 1) {
                     $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
                     $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-                    $pimg_result = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0);
-                    $pimg = $pimg_result ? $pimg_result->fetch_assoc()["input_value"] : '';
+                    $pimgUrl = mubbi_product_cover_image_url($auth, $setting, $product["product"]);
                     
                     // Get business information for related product
                     $prod_biz_id = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
@@ -234,7 +265,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
                      $p_rating = round($total/$rt_cnt);
                      }
 
-                     $prdArr = array("proID"=>$product["product"],"proSlug"=>$product["slug"],"prdImg"=>$setting->generate_url('asset/img/product/'.$pimg),"p_name"=>$product["name"],"bizName"=>$prodBizName,"review_cnt"=>$rt_cnt." review(s)","rating"=>$p_rating,"price"=>$auth->naira($product["price"]),"old_price"=>$auth->naira($product["old_price"]),"proViews"=>mubbi_product_views($product));
+                     $prdArr = array("proID"=>$product["product"],"proSlug"=>$product["slug"],"prdImg"=>$pimgUrl,"p_name"=>$product["name"],"bizName"=>$prodBizName,"review_cnt"=>$rt_cnt." review(s)","rating"=>$p_rating,"price"=>$auth->naira($product["price"]),"old_price"=>$auth->naira($product["old_price"]),"proViews"=>mubbi_product_views($product));
                      array_push($prdRelated,$prdArr);
                 }
               }
@@ -310,8 +341,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 				// Double-check product status (must be active)
 				if ($product && is_array($product) && $product['status'] == 1) {
 					// Get product image
-					$pimg_result = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0);
-					$pimg = $pimg_result ? $pimg_result->fetch_assoc()["input_value"] : '';
+					$pimgUrl = mubbi_product_cover_image_url($auth, $setting, $product["product"]);
 					
 					// Get business information
 					$_biz_id = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
@@ -343,7 +373,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 						"proName"=>$product["name"],
 						"proPrice"=>$auth->naira($product["price"]),
 						"proOldPrice"=>$auth->naira($product["old_price"]),
-						"proImg"=>$setting->generate_url('asset/img/product/'.$pimg),
+						"proImg"=>$pimgUrl,
 						"bizName"=>$bizName,
 						"p_rating"=>$p_rating,
 						"p_review"=>$rt_cnt." review(s)",
@@ -421,8 +451,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
             		    $wishlist = $auth->getData(false,'tbl_cart',array('product'=>$product_id["product"],"type"=>"wishlist","user"=>$_POST['user_id']));
             		    $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
             		    $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-        		        $pimg_result = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0);
-        		        $pimg = $pimg_result ? $pimg_result->fetch_assoc()["input_value"] : '';
+				$pimgUrl = mubbi_product_cover_image_url($auth, $setting, $product["product"]);
         		        $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
         		        $p_reviews = $auth->getData(true,'tbl_reviews',array('review_id'=>$product["product"]));
         			if ($p_reviews !== false) {
@@ -455,7 +484,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 	        			$wish = false;
 	        		}
 
-	        		$pro = array("proID"=>$product["product"],"proSlug"=>$product["slug"],"proName"=>$product["name"],"proPrice"=>$auth->naira($product["price"]),"proOldPrice"=>$auth->naira($product["old_price"]),"proImg"=>$setting->generate_url('asset/img/product/'.$pimg),"p_rating"=>$p_rating,"p_review"=>$rt_cnt." review(s)", "proViews"=>mubbi_product_views($product), "wish"=>$wish);
+				$pro = array("proID"=>$product["product"],"proSlug"=>$product["slug"],"proName"=>$product["name"],"proPrice"=>$auth->naira($product["price"]),"proOldPrice"=>$auth->naira($product["old_price"]),"proImg"=>$pimgUrl,"p_rating"=>$p_rating,"p_review"=>$rt_cnt." review(s)", "proViews"=>mubbi_product_views($product), "wish"=>$wish);
         			array_push($prdArray, $pro);
         		    }
             	}

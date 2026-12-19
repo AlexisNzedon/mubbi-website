@@ -139,8 +139,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
                 if ($product && is_array($product) && $product['status'] == 1) {
                     $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
                     $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-                    $pimg_result = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0);
-                    $pimg = $pimg_result ? $pimg_result->fetch_assoc()["input_value"] : '';
+                    $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                     
                     // Get business information for related product
                     $prod_biz_id = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
@@ -187,8 +186,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 				// Double-check product status (must be active)
 				if ($product && is_array($product) && $product['status'] == 1) {
 					// Get product image
-					$pimg_result = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0);
-					$pimg = $pimg_result ? $pimg_result->fetch_assoc()["input_value"] : '';
+					$pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
 					
 					// Get business information
 					$_biz_id = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
@@ -262,8 +260,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
             		    $wishlist = $auth->getData(false,'tbl_cart',array('product'=>$product_id["product"],"type"=>"wishlist","user"=>$_POST['user_id']));
             		    $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
             		    $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-        		        $pimg_result = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0);
-        		        $pimg = $pimg_result ? $pimg_result->fetch_assoc()["input_value"] : '';
+				$pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
         		        $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
         		        $p_reviews = $auth->getData(true,'tbl_reviews',array('review_id'=>$product["product"]));
         			if ($p_reviews !== false) {

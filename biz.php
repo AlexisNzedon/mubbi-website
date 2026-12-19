@@ -267,7 +267,7 @@
                       }
                       $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
                       $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-                      $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                      $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                       $get_shop = $auth->getData('shop','tbl_product_shop',array('product'=>$product["product"]));
                       $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
                      $p_reviews = $auth->getData(true,'tbl_reviews',array('review_id'=>$product["product"]));
@@ -789,7 +789,7 @@
                      }
                      $subCat = $auth->getData(false,'tbl_category',array('id'=>$product["sub_cat"]));
                      $cat = $auth->getData(false,'tbl_category',array('id'=>$subCat["parent"]));
-                     $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                     $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                      $get_shop = $auth->getData('shop','tbl_product_shop',array('product'=>$product["product"]));
                      $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
                      $p_reviews = $auth->getData(true,'tbl_reviews',array('review_id'=>$product["product"]));

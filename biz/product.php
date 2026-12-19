@@ -154,7 +154,7 @@
                                   $pro_st = '';
                                   $cnt++;
                                   $pshops = $authed->getData(true,'tbl_product_shop',array('product'=>$product["product"]));
-                                  $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                                  $pimg = mubbi_product_cover_filename($authed, $product["product"], $product);
                                   if ($product["status"] == 4) { $pro_st = 'style="background-color:#ecc8c5;"'; }
                             ?>
                             <tr <?php echo $pro_st; ?> id="rw<?php echo $cnt; ?>">

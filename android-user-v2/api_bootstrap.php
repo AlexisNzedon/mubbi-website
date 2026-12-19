@@ -2,6 +2,11 @@
 /**
  * Shared bootstrap for android-user-v2 API endpoints.
  */
+require_once __DIR__ . '/lib/config.php';
+
+// config.php starts the session, so do that before emitting response headers.
+// Sending headers first causes session warnings that can corrupt JSON output
+// on hosts where display_errors is enabled.
 if (!headers_sent()) {
     header('Content-Type: application/json; charset=utf-8');
     header('Access-Control-Allow-Origin: *');
@@ -14,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-require_once __DIR__ . '/lib/config.php';
 require_once __DIR__ . '/lib/Templates.php';
 require_once __DIR__ . '/lib/Setting.php';
 require_once __DIR__ . '/lib/Connection.php';

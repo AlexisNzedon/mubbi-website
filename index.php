@@ -438,7 +438,7 @@
                                     <?php
                                       if($electronicProducts !== false) {
                                           while($product = $electronicProducts->fetch_assoc()) {
-                                             $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                                             $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                                              $get_shop = $auth->getData('shop','tbl_product_shop',array('product'=>$product["product"]));
                                              $get_biz = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
                                              $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
@@ -537,7 +537,7 @@
                                  <?php
                                     if($phoneTabProducts !== false) {
                                        while($product = $phoneTabProducts->fetch_assoc()) {
-                                          $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                                          $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                                           $get_shop = $auth->getData('shop','tbl_product_shop',array('product'=>$product["product"]));
                                           $get_biz = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
                                           $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
@@ -637,7 +637,7 @@
                                  <?php
                                     if($fashionProducts !== false) {
                                        while($product = $fashionProducts->fetch_assoc()) {
-                                          $pimg = $auth->sqlSelect('SELECT input_value FROM tbl_product_details WHERE product_id=? AND input_name=?', 'ss', $product["product"],0)->fetch_assoc()["input_value"];
+                                          $pimg = mubbi_product_cover_filename($auth, $product["product"], $product);
                                           $get_shop = $auth->getData('shop','tbl_product_shop',array('product'=>$product["product"]));
                                           $get_biz = $auth->getData('business','tbl_product_shop',array('product'=>$product["product"]));
                                           $p_rating = $rt_cnt = $one = $two = $three = $four = $five = 0;
